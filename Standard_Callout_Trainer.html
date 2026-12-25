@@ -11,7 +11,8 @@ const built=[{name:'飞行前检查单（节选）',role:'PM',events:[
 {type:'scene',cue:'飞行前检查单：氧气项目',answer:'氧气－测试，100%'},
 {type:'left',cue:'测试，100%',answer:'测试，100%',note:'观察员检查后也应进行回应“测试，100%”'}
 ]}];
-let pending=null;function cancelAdvance(){if(pending!==null){clearTimeout(pending);pending=null}}\nlet bank=built,current=null,idx=0,results=[],mode='practice',chosenRole='PM',recognition=null,recorder=null,stream=null,audioURL=null,recording=false,completed=false;
+let pending=null;function cancelAdvance(){if(pending!==null){clearTimeout(pending);pending=null}}
+let bank=built,current=null,idx=0,results=[],mode='practice',chosenRole='PM',recognition=null,recorder=null,stream=null,audioURL=null,recording=false,completed=false;
 const normalize=s=>s.toLowerCase().replace(/[\s，。、“”‘’：:；;,.\-－—]/g,'').replace(/百分之百/g,'100%').replace(/％/g,'%');
 function available(){return bank.filter(x=>x.role===$('role').value)}
 function refresh(){let list=available();$('stage').replaceChildren();list.forEach((s,i)=>{let o=document.createElement('option');o.value=i;o.textContent=s.name;$('stage').append(o)});$('start').disabled=$('random').disabled=!list.length;$('availability').textContent=list.length?'可用阶段 '+list.length+' 个；内置题库为节选。':'该角色暂无题库，请导入对应角色的数据。'}
