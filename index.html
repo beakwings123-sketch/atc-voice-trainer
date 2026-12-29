@@ -120,7 +120,7 @@ defaults.push(
 {atc:"Shandong Airlines 218, understood. Turn left heading 090 for sequencing. Expect runway 36. Emergency medical services will be arranged.",pilot:"Left heading 090, expect runway 36, Shandong Airlines 218.",keys:["left heading 090","runway 36"]}
 ]}
 );
-let exercises=[...defaults],idx=0,turnIdx=0,slow=false,recognition=null,recorder=null,chunks=[],recordedUrl=null,stream=null,recognized="",custom=false;
+let exercises=[...defaults],idx=0,turnIdx=0,slow=false,recognition=null,recorder=null,chunks=[],recordedUrl=null,stream=null,recognized="",recognitionErrorText="",custom=false;
 let opiQuestions=[],opiIdx=0,opiMode=false;
 const $=id=>document.getElementById(id);
 
@@ -196,6 +196,7 @@ async function startRecognition(){
  if(!SR){toast("Speech recognition is unavailable in this browser. Use the latest Chrome on HTTPS.");return}
  if(recognition||(recorder&&recorder.state!=="inactive")){toast("A recording session is already active.");return}
  const target=opiMode?"opiTranscript":"transcript";
+ recognitionErrorText="";
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires HTTPS and a supported browser.");
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -239,9 +240,11 @@ async function startRecognition(){
     "network":"Speech recognition network error. Check the connection and try again.",
     "aborted":"Speech recognition was interrupted."
    };
-   $(target).textContent=recognized||("Recognition issue: "+(messages[e.error]||e.error)+". You can still stop and replay the recording.");
+   recognitionErrorText=messages[e.error]||("Speech recognition error: "+e.error);
+   $(target).textContent=recognized||("Recognition failed: "+recognitionErrorText+" You can still stop and replay the audio.");
    $(target).classList.toggle("empty",!recognized);
-   toast(messages[e.error]||("Speech recognition error: "+e.error));
+   $("phase").textContent="Recognition failed — audio recording may continue";
+   toast(recognitionErrorText);
   };
   recognition.onend=()=>{
    if(finalText.trim())showTranscript(finalText.trim());
@@ -268,7 +271,7 @@ function stopRecording(){
  if(recognized.trim())showTranscript(recognized.trim());
  else{
   const target=opiMode?"opiTranscript":"transcript";
-  $(target).textContent="No transcript received. Your audio may still be available in Playback; check the recognition error and try again.";
+  $(target).textContent=recognitionErrorText?"Recognition failed: "+recognitionErrorText+" Your audio recording is preserved; use Playback to review it.":"No transcript was returned by the browser recognition service. Your audio recording is preserved; use Playback to review it.";
   $(target).classList.remove("empty");
  }
 }
