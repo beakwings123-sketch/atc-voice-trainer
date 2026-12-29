@@ -191,9 +191,87 @@ saved.forEach((v,i)=>{s=s.replace("ZZTOKEN"+i+"ZZ",v)});return s}
 function normalize(s){return s.toLowerCase().replace(/\bflight level\b/g,"fl").replace(/\bdecimal\b/g,".").replace(/\bfow[- ]?er\b/g,"4").replace(/\b(?:wun|one)\b/g,"1").replace(/\b(?:too|two)\b/g,"2").replace(/\b(?:tree|three)\b/g,"3").replace(/\b(?:four)\b/g,"4").replace(/\b(?:fife|five)\b/g,"5").replace(/\bsix\b/g,"6").replace(/\b(?:sev[- ]?en|seven)\b/g,"7").replace(/\b(?:ait|eight)\b/g,"8").replace(/\b(?:niner|nine)\b/g,"9").replace(/\bzero\b/g,"0").replace(/\b(\d{1,2}) left\b/g,"$1l").replace(/\b(\d{1,2}) right\b/g,"$1r").replace(/\b(\d{1,2}) centre\b/g,"$1c").replace(/[^a-z0-9. ]/g," ").replace(/\s+/g," ").trim().replace(/(\d) (?=\d)/g,"$1")}
 function score(){if(opiMode){scoreOPI();return}const e=currentTurn(),heard=normalize(recognized);if(!heard){toast("No speech was recognized. Try again.");return}const keys=e.keys||[],matched=keys.filter(k=>{const q=normalize(k);return heard.includes(q)});const cov=keys.length?Math.round(matched.length/keys.length*100):0;const nums=(e.atc.match(/\d+(?:\.\d+)?/g)||[]),numHit=nums.filter(n=>heard.replace(/,/g,"").includes(n.replace(/,/g,"")));const numScore=nums.length?Math.round(numHit.length/nums.length*100):100;const total=Math.round(cov*.65+numScore*.35);$("scoreNum").textContent=total;$("coverage").textContent=cov+"%";$("numbers").textContent=numScore+"%";$("ring").style.background="conic-gradient(var(--cyan) "+(total*3.6)+"deg,#233950 0deg)";$("scoreLabel").textContent=total>=85?"Strong readback":total>=65?"Good progress":"Needs another attempt";$("scoreSub").textContent=total+" / 100 practice score";const missing=keys.filter(k=>!matched.includes(k));$("feedback").innerHTML="<strong>"+matched.length+"/"+keys.length+" key phrases recognized.</strong> "+(missing.length?"Review: "+missing.map(escapeHtml).join(", ")+".":"All target phrases detected.")+" "+(numScore<100?"Check the numbers, frequencies and clearances carefully.":"Numbers in the controller instruction were detected.");}
 function showTranscript(t){recognized=t;if(opiMode){$("opiTranscript").textContent=t||"No speech recognized. Try again.";$("opiTranscript").classList.toggle("empty",!t);scoreOPI();return}$("transcript").textContent=t||"No speech recognized. Try again.";$("transcript").classList.toggle("empty",!t);score();assessDynamic()}
-function startRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Speech recognition is unavailable. Try Chrome or Edge.");return}try{recognition=new SR();recognition.lang="en-US";recognition.continuous=true;recognition.interimResults=true;let finalText="";recognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+" ";else interim+=t}recognized=(finalText+interim).trim();$(opiMode?"opiTranscript":"transcript").textContent=recognized||"Listening…";$(opiMode?"opiTranscript":"transcript").classList.remove("empty")};recognition.onerror=e=>{toast(e.error==="not-allowed"?"Microphone permission denied.":"Speech recognition error: "+e.error);stopRecording()};recognition.onend=()=>{if(finalText.trim())showTranscript(finalText.trim());$("phase").textContent="Response captured";};recognition.start();if(opiMode){$("opiMicBtn").disabled=true;$("opiStopBtn").disabled=false;}else{$("micBtn").disabled=true;$("stopBtn").disabled=false;$("recording").classList.add("on");$("phase").textContent="Listening to pilot response";}startAudioRecording()}catch(e){toast("Could not start microphone: "+e.message)}}
-async function startAudioRecording(){try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{if(chunks.length){const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});recordedUrl=URL.createObjectURL(blob);$("replayBtn").disabled=false}stream.getTracks().forEach(t=>t.stop());stream=null};recorder.start()}catch(e){toast("Audio recording unavailable: "+e.message)}}
-function stopRecording(){if(recognition){try{recognition.stop()}catch(e){}recognition=null}if(recorder&&recorder.state!=="inactive")recorder.stop();if(opiMode){$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true;}else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Response captured";}setTimeout(()=>{if(recognized.trim())showTranscript(recognized.trim())},350)}
+async function startRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("Speech recognition is unavailable in this browser. Use the latest Chrome on HTTPS.");return}
+ if(recognition||(recorder&&recorder.state!=="inactive")){toast("A recording session is already active.");return}
+ const target=opiMode?"opiTranscript":"transcript";
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires HTTPS and a supported browser.");
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];
+  if(!window.MediaRecorder)throw new Error("Audio recording is not supported in this browser.");
+  recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+   if(chunks.length){
+    const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+    if(recordedUrl)URL.revokeObjectURL(recordedUrl);
+    recordedUrl=URL.createObjectURL(blob);
+    $("replayBtn").disabled=false;
+    $("opiReplayBtn").disabled=false;
+   }
+   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  };
+  recorder.start();
+  recognition=new SR();
+  recognition.lang="en-US";
+  recognition.continuous=true;
+  recognition.interimResults=true;
+  let finalText="";
+  recognition.onresult=e=>{
+   let interim="";
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const t=e.results[i][0].transcript;
+    if(e.results[i].isFinal)finalText+=t+" ";
+    else interim+=t;
+   }
+   recognized=(finalText+interim).trim();
+   $(target).textContent=recognized||"Listening…";
+   $(target).classList.remove("empty");
+  };
+  recognition.onerror=e=>{
+   const messages={
+    "not-allowed":"Microphone permission denied. Allow microphone access for this site.",
+    "service-not-allowed":"Speech recognition service is blocked by the browser.",
+    "no-speech":"No speech detected by recognition. The audio recording is still being kept.",
+    "audio-capture":"The browser could not access an audio input device.",
+    "network":"Speech recognition network error. Check the connection and try again.",
+    "aborted":"Speech recognition was interrupted."
+   };
+   $(target).textContent=recognized||("Recognition issue: "+(messages[e.error]||e.error)+". You can still stop and replay the recording.");
+   $(target).classList.toggle("empty",!recognized);
+   toast(messages[e.error]||("Speech recognition error: "+e.error));
+  };
+  recognition.onend=()=>{
+   if(finalText.trim())showTranscript(finalText.trim());
+   if(!recognition&&recorder?.state==="inactive")$("phase").textContent="Response captured";
+   else if(recorder?.state==="recording")$("phase").textContent="Recording saved locally — recognition stopped";
+  };
+  recognition.start();
+  if(opiMode){$("opiMicBtn").disabled=true;$("opiStopBtn").disabled=false;}
+  else{$("micBtn").disabled=true;$("stopBtn").disabled=false;$("recording").classList.add("on");$("phase").textContent="Listening to pilot response";}
+ }catch(e){
+  if(recorder&&recorder.state!=="inactive")try{recorder.stop()}catch(_){}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  recognition=null;
+  toast("Could not start recording/recognition: "+e.message);
+ }
+}
+function stopRecording(){
+ const activeRecognition=recognition;
+ recognition=null;
+ if(activeRecognition)try{activeRecognition.stop()}catch(e){}
+ if(recorder&&recorder.state!=="inactive")recorder.stop();
+ if(opiMode){$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true;}
+ else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Response captured";}
+ if(recognized.trim())showTranscript(recognized.trim());
+ else{
+  const target=opiMode?"opiTranscript":"transcript";
+  $(target).textContent="No transcript received. Your audio may still be available in Playback; check the recognition error and try again.";
+  $(target).classList.remove("empty");
+ }
+}
 
 function switchWorkspace(mode){const opi=mode==="opi";$("atcWorkspace").classList.toggle("hidden",opi);$("opiWorkspace").classList.toggle("hidden",!opi);$("tabAtc").classList.toggle("active",!opi);$("tabOpi").classList.toggle("active",opi);if(opi)opiRender();}
 $("tabAtc").onclick=()=>switchWorkspace("atc");$("tabOpi").onclick=()=>switchWorkspace("opi");
