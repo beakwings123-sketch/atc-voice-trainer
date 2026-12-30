@@ -263,6 +263,7 @@ function startNativeRecognition(mode){
  if(!Recognition)return false;
  try{
   const r=new Recognition();
+  let finalTranscript="";
   recognition=r;
   r.lang="en-GB";
   r.continuous=true;
@@ -275,8 +276,8 @@ function startNativeRecognition(mode){
     if(e.results[i].isFinal)finalText+=part+" ";
     else interimText+=part;
    }
-   if(finalText.trim())recognized=(recognized+" "+finalText.trim()).replace(/\\s+/g," ").trim();
-   const display=(recognized+(interimText?" "+interimText:"")).trim();
+   if(finalText.trim())finalTranscript=(finalTranscript+" "+finalText.trim()).replace(/\\s+/g," ").trim();
+   const display=(finalTranscript+(interimText?" "+interimText:"")).trim();
    if(display)showTranscriptForMode(display,mode);
   };
   r.onerror=e=>{
@@ -286,7 +287,8 @@ function startNativeRecognition(mode){
   r.onend=()=>{
    if(recognition===r)recognition=null;
    if(recognitionStopRequested){
-    if(recognized.trim())showTranscriptForMode(recognized.trim(),mode);
+    recognized=finalTranscript;
+    if(finalTranscript.trim())showTranscriptForMode(finalTranscript.trim(),mode);
     else updateTranscriptStatus(recognitionErrorText||"No transcript was returned by the browser speech-recognition service. Your audio recording is preserved; use Playback to review it.",mode);
     recognitionStopRequested=false;
    }
