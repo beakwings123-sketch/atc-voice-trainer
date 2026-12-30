@@ -240,7 +240,15 @@ saved.forEach((v,i)=>{s=s.replace("ZZTOKEN"+i+"ZZ",v)});return s}
 function normalize(s){return s.toLowerCase().replace(/\bflight level\b/g,"fl").replace(/\bdecimal\b/g,".").replace(/\bfow[- ]?er\b/g,"4").replace(/\b(?:wun|one)\b/g,"1").replace(/\b(?:too|two)\b/g,"2").replace(/\b(?:tree|three)\b/g,"3").replace(/\b(?:four)\b/g,"4").replace(/\b(?:fife|five)\b/g,"5").replace(/\bsix\b/g,"6").replace(/\b(?:sev[- ]?en|seven)\b/g,"7").replace(/\b(?:ait|eight)\b/g,"8").replace(/\b(?:niner|nine)\b/g,"9").replace(/\bzero\b/g,"0").replace(/\b(\d{1,2}) left\b/g,"$1l").replace(/\b(\d{1,2}) right\b/g,"$1r").replace(/\b(\d{1,2}) centre\b/g,"$1c").replace(/[^a-z0-9. ]/g," ").replace(/\s+/g," ").trim().replace(/(\d) (?=\d)/g,"$1")}
 function score(){if(opiMode){scoreOPI();return}const e=currentTurn(),heard=normalize(recognized);if(!heard){toast("No speech was recognized. Try again.");return}const keys=e.keys||[],matched=keys.filter(k=>{const q=normalize(k);return heard.includes(q)});const cov=keys.length?Math.round(matched.length/keys.length*100):0;const nums=(e.atc.match(/\d+(?:\.\d+)?/g)||[]),numHit=nums.filter(n=>heard.replace(/,/g,"").includes(n.replace(/,/g,"")));const numScore=nums.length?Math.round(numHit.length/nums.length*100):100;const total=Math.round(cov*.65+numScore*.35);$("scoreNum").textContent=total;$("coverage").textContent=cov+"%";$("numbers").textContent=numScore+"%";$("ring").style.background="conic-gradient(var(--cyan) "+(total*3.6)+"deg,#233950 0deg)";$("scoreLabel").textContent=total>=85?"Strong readback":total>=65?"Good progress":"Needs another attempt";$("scoreSub").textContent=total+" / 100 practice score";const missing=keys.filter(k=>!matched.includes(k));$("feedback").innerHTML="<strong>"+matched.length+"/"+keys.length+" key phrases recognized.</strong> "+(missing.length?"Review: "+missing.map(escapeHtml).join(", ")+".":"All target phrases detected.")+" "+(numScore<100?"Check the numbers, frequencies and clearances carefully.":"Numbers in the controller instruction were detected.");}
 function showTranscript(t){recognized=t;if(opiMode){$("opiTranscript").textContent=t||"No speech recognized. Try again.";$("opiTranscript").classList.toggle("empty",!t);scoreOPI();return}$("transcript").textContent=t||"No speech recognized. Try again.";$("transcript").classList.toggle("empty",!t);score();assessDynamic()}
-let recordingMode="atc",recognitionStopRequested=false;
+let recordingMode="atc",recognitionStopRequested=false,recognitionFinalizeTimer=null;
+function finalizeNativeRecognition(r,mode,finalText,errorText){
+ if(recognition===r)recognition=null;
+ if(recognitionFinalizeTimer){clearTimeout(recognitionFinalizeTimer);recognitionFinalizeTimer=null}
+ recognized=(finalText||recognized||"").trim();
+ if(recognized)showTranscriptForMode(recognized,mode);
+ else updateTranscriptStatus(errorText||recognitionErrorText||"The browser did not return a transcript. Your audio recording is preserved; use Playback to review it.",mode);
+ recognitionStopRequested=false;
+}
 function speechRecognitionConstructor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
 function recognitionErrorMessage(code){
  const messages={
@@ -285,13 +293,8 @@ function startNativeRecognition(mode){
    if(e.error!=="aborted")updateTranscriptStatus(recognitionErrorText+" Your audio recording is preserved; use Playback if needed.",mode);
   };
   r.onend=()=>{
-   if(recognition===r)recognition=null;
-   if(recognitionStopRequested){
-    recognized=finalTranscript;
-    if(finalTranscript.trim())showTranscriptForMode(finalTranscript.trim(),mode);
-    else updateTranscriptStatus(recognitionErrorText||"No transcript was returned by the browser speech-recognition service. Your audio recording is preserved; use Playback to review it.",mode);
-    recognitionStopRequested=false;
-   }
+   if(recognitionStopRequested)finalizeNativeRecognition(r,mode,finalTranscript,recognitionErrorText);
+   else if(recognition===r)recognition=null;
   };
   r.start();
   return true;
@@ -327,8 +330,8 @@ async function startRecognition(){
     $("opiReplayBtn").disabled=false;
    }
    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-   if(recognized.trim())showTranscriptForMode(recognized.trim(),recordingMode);
-   else if(!recognition)updateTranscriptStatus(recognitionErrorText||"No transcript received. Your recording is preserved; use Playback to review it.",recordingMode);
+   if(!recognition&&recognized.trim())showTranscriptForMode(recognized.trim(),recordingMode);
+   else if(!recognition&&!recognized.trim())updateTranscriptStatus(recognitionErrorText||"No transcript received. Your recording is preserved; use Playback to review it.",recordingMode);
   };
   recorder.start();
   const nativeStarted=startNativeRecognition(recordingMode);
@@ -346,12 +349,26 @@ async function startRecognition(){
 function stopRecording(){
  const mode=recordingMode;
  if(recognition){
+  const activeRecognition=recognition;
   recognitionStopRequested=true;
-  try{recognition.stop()}catch(e){recognition=null;recognitionStopRequested=false}
+  try{activeRecognition.stop()}catch(e){
+   finalizeNativeRecognition(activeRecognition,mode,recognized,recognitionErrorText||"Speech recognition could not be stopped cleanly.");
+  }
+  if(recognitionStopRequested){
+   if(recognitionFinalizeTimer)clearTimeout(recognitionFinalizeTimer);
+   recognitionFinalizeTimer=setTimeout(()=>{
+    if(recognition===activeRecognition&&recognitionStopRequested){
+     try{activeRecognition.abort()}catch(e){}
+     finalizeNativeRecognition(activeRecognition,mode,recognized,recognitionErrorText||"The browser speech service did not finish in time. Your audio recording is preserved; use Playback to review it.");
+    }
+   },2500);
+  }
+ }else{
+  updateTranscriptStatus(recognized||recognitionErrorText||"Speech recognition is unavailable. Your audio recording will still be saved for Playback.",mode);
  }
  if(recorder&&recorder.state!=="inactive")recorder.stop();
  if(mode==="opi"){$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true;}
- else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Recording saved — checking transcript";}
+ else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Recording saved — finalizing transcript";}
 }
 
 function switchWorkspace(mode){const opi=mode==="opi";$("atcWorkspace").classList.toggle("hidden",opi);$("opiWorkspace").classList.toggle("hidden",!opi);$("tabAtc").classList.toggle("active",!opi);$("tabOpi").classList.toggle("active",opi);if(opi)opiRender();}
