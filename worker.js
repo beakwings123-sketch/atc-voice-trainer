@@ -44,7 +44,7 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname !== "/health" && url.pathname !== "/transcribe") {
+    if (url.pathname !== "/health" && url.pathname !== "/transcribe" && url.pathname !== "/deepgram-token") {
       return json({ error: "Not found" }, 404, allowedOrigin);
     }
 
@@ -54,6 +54,35 @@ export default {
 
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "ATC Voice Trainer transcription proxy" }, 200, allowedOrigin);
+    }
+
+    if (url.pathname === "/deepgram-token" && request.method === "POST") {
+      if (!env.DEEPGRAM_API_KEY) {
+        return json({ error: "Worker is missing the DEEPGRAM_API_KEY secret." }, 500, allowedOrigin);
+      }
+      try {
+        const upstream = await fetch("https://api.deepgram.com/v1/auth/grant", {
+          method: "POST",
+          headers: {
+            "Authorization": "Token " + env.DEEPGRAM_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ ttl_seconds: 60 })
+        });
+        const raw = await upstream.text();
+        let result;
+        try { result = JSON.parse(raw); } catch { result = { error: raw.slice(0, 300) }; }
+        if (!upstream.ok) {
+          const message = result?.err_msg || result?.error?.message || result?.message || ("Deepgram token endpoint returned HTTP " + upstream.status);
+          return json({ error: String(message).slice(0, 400) }, upstream.status, allowedOrigin);
+        }
+        if (!result?.access_token) {
+          return json({ error: "Deepgram did not return a temporary access token." }, 502, allowedOrigin);
+        }
+        return json({ access_token: result.access_token, expires_in: result.expires_in || 60 }, 200, allowedOrigin);
+      } catch (error) {
+        return json({ error: "Could not obtain a Deepgram token: " + String(error?.message || error).slice(0, 250) }, 502, allowedOrigin);
+      }
     }
 
     if (url.pathname !== "/transcribe" || request.method !== "POST") {
