@@ -53,3 +53,41 @@ The endpoint and app token are stored in this browser's localStorage. Repeat thi
 - Free API quotas, model names, rate limits and availability can change. A 429 response generally means the account's rate limit or quota was reached.
 - Speech-to-text is not phoneme-level pronunciation scoring. The existing ATC / OPI scoring remains text-based and should not be treated as an official ICAO, PEPEC, EPTA or operator assessment.
 - The Worker checks the request Origin and can require an APP_TOKEN, but a token used by a public browser app is visible to an authorized user in browser storage/network requests. Do not treat it as strong user authentication or expose the Groq key.
+
+
+## Live streaming prototype: Deepgram Nova-3
+
+The repository also includes an isolated browser prototype at:
+
+`https://beakwings123-sketch.github.io/atc-voice-trainer/streaming-prototype.html`
+
+It does not replace the existing Groq batch transcription or change ATC / OPI scoring. It streams microphone PCM audio to Deepgram Nova-3 over WebSocket and displays interim and finalized transcript segments.
+
+### Additional Cloudflare Worker secret
+
+Keep the existing settings and add:
+
+- Secret: `DEEPGRAM_API_KEY`
+- Create the Deepgram API key with **Member** permissions or higher so it can call the temporary-token grant endpoint.
+- Do not put the Deepgram API key in GitHub or in the browser.
+
+The Worker now exposes `POST /deepgram-token`. It calls Deepgram's `/v1/auth/grant` endpoint and returns a short-lived token (60-second requested TTL). The browser uses that token only for the WebSocket handshake. The active WebSocket may remain connected after the token expires.
+
+### Test procedure
+
+1. Deploy the latest `worker.js` to the existing Cloudflare Worker.
+2. Add the `DEEPGRAM_API_KEY` secret and save / redeploy.
+3. Open the Streaming STT Prototype link from the main trainer's Cloud Transcription section.
+4. Enter the same Worker URL and optional `APP_TOKEN`, save, then choose **Test Worker**.
+5. Test from Android Chrome and iOS Safari separately.
+6. Read the four sample ATC phrases exactly as shown. Compare digits, callsign, runway and frequency with the actual words spoken.
+
+The prototype uses mono PCM 16 kHz, 100 ms audio chunks, interim results, 400 ms endpointing and Nova-3 keyterm hints. Partial results may change; only `is_final` segments are accumulated. The original spoken numbers are not automatically normalized or corrected.
+
+### Current limitations
+
+- This is a first technical prototype, not yet integrated into the main ATC / OPI scoring pipeline.
+- The audio capture uses AudioWorklet where available, with a ScriptProcessor fallback.
+- It has not yet been end-to-end tested on physical Android / iOS devices. Browser support, microphone interruptions, network reconnection and real aviation-number accuracy still require testing.
+- Temporary tokens require a Deepgram API key with sufficient permissions. If token generation returns 403, check the key's role in Deepgram Console.
+- Do not use this prototype for live operational communications. It is for training and technical evaluation only.
