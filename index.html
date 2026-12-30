@@ -275,12 +275,14 @@ async function startRecognition(){
   const candidates=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"],mimeType=candidates.find(t=>window.MediaRecorder.isTypeSupported?.(t));
   recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const sessionMode=recordingMode;
   recorder.onstop=async()=>{
    const type=recorder.mimeType||chunks.find(x=>x.type)?.type||"application/octet-stream";
-   if(chunks.length){const blob=new Blob(chunks,{type});lastRecordingBlob=blob;lastRecordingMode=recordingMode;if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);
-    $("replayBtn").disabled=false;$("opiReplayBtn").disabled=false;$("retryTranscribeBtn").disabled=false;$("opiRetryTranscribeBtn").disabled=false;await runTranscription(blob,recordingMode)
-   }else transcriptStatus("No audio data was captured. Please record again.",recordingMode);
-   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}chunks=[];
+   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+   if(chunks.length){const blob=new Blob(chunks,{type});lastRecordingBlob=blob;lastRecordingMode=sessionMode;if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);
+    $("replayBtn").disabled=false;$("opiReplayBtn").disabled=false;$("retryTranscribeBtn").disabled=false;$("opiRetryTranscribeBtn").disabled=false;await runTranscription(blob,sessionMode)
+   }else transcriptStatus("No audio data was captured. Please record again.",sessionMode);
+   chunks=[];
   };
   recorder.start(500);
   if(recordingMode==="opi"){$("opiMicBtn").disabled=true;$("opiStopBtn").disabled=false}
