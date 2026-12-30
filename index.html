@@ -245,9 +245,22 @@ async function getWhisperPipeline(statusTarget){
  if(whisperPipeline)return whisperPipeline;
  if(!whisperLoading){
   whisperLoading=(async()=>{
-   $(statusTarget).textContent="Loading offline English speech model (first use may take a few minutes)…";
-   const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2");
+   const cdnUrls=[
+    "https://esm.sh/@huggingface/transformers@3.7.2?bundle",
+    "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"
+   ];
+   let moduleApi=null,lastError=null;
+   for(let i=0;i<cdnUrls.length;i++){
+    $(statusTarget).textContent="Connecting to speech engine ("+(i+1)+"/"+cdnUrls.length+")…";
+    try{moduleApi=await import(cdnUrls[i]);break}
+    catch(e){lastError=e}
+   }
+   if(!moduleApi)throw new Error("Could not load the speech engine from either CDN. Check whether your network blocks esm.sh or jsDelivr, then retry. "+(lastError?.message||""));
+   const {pipeline,env}=moduleApi;
+   if(!pipeline)throw new Error("The speech engine module loaded but did not expose its pipeline API.");
    env.allowLocalModels=false;
+   env.allowRemoteModels=true;
+   $(statusTarget).textContent="Downloading the English speech model (first use only)…";
    whisperPipeline=await pipeline("automatic-speech-recognition","onnx-community/whisper-tiny.en",{dtype:"q8"});
    return whisperPipeline;
   })().catch(e=>{whisperLoading=null;throw e});
