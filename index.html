@@ -286,11 +286,19 @@ function startNativeRecognition(mode){
    }
    if(finalText.trim())finalTranscript=(finalTranscript+" "+finalText.trim()).replace(/\\s+/g," ").trim();
    const display=(finalTranscript+(interimText?" "+interimText:"")).trim();
-   if(display)showTranscriptForMode(display,mode);
+   // Keep interim words as a fallback in case the mobile service ends before finalizing.
+   if(display){recognized=display;showTranscriptForMode(display,mode);}
   };
   r.onerror=e=>{
-   recognitionErrorText=recognitionErrorMessage(e.error||"unknown");
-   if(e.error!=="aborted")updateTranscriptStatus(recognitionErrorText+" Your audio recording is preserved; use Playback if needed.",mode);
+   const code=e.error||"unknown";
+   // "aborted" is commonly emitted by mobile browsers while Stop is being processed.
+   // It is not a useful recognition result and must not replace any partial transcript.
+   if(code==="aborted"){
+    if(!recognitionStopRequested&&!recognized.trim())recognitionErrorText="";
+    return;
+   }
+   recognitionErrorText=recognitionErrorMessage(code);
+   if(!recognized.trim())updateTranscriptStatus(recognitionErrorText+" Your audio recording is preserved; use Playback if needed.",mode);
   };
   r.onend=()=>{
    if(recognitionStopRequested)finalizeNativeRecognition(r,mode,finalTranscript,recognitionErrorText);
@@ -359,9 +367,9 @@ function stopRecording(){
    recognitionFinalizeTimer=setTimeout(()=>{
     if(recognition===activeRecognition&&recognitionStopRequested){
      try{activeRecognition.abort()}catch(e){}
-     finalizeNativeRecognition(activeRecognition,mode,recognized,recognitionErrorText||"The browser speech service did not finish in time. Your audio recording is preserved; use Playback to review it.");
+     finalizeNativeRecognition(activeRecognition,mode,recognized,"The browser speech service did not return a final transcript. Any partial words are shown above; your full recording is preserved for Playback.");
     }
-   },2500);
+   },8000);
   }
  }else{
   updateTranscriptStatus(recognized||recognitionErrorText||"Speech recognition is unavailable. Your audio recording will still be saved for Playback.",mode);
