@@ -27,8 +27,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
  <div class="row controls"><button class="primary" id="playBtn">▶ Play ATC</button><button id="repeatBtn">↻ Repeat</button><button class="quiet" id="slowBtn">0.85× speed</button><span style="flex:1"></span><button id="prevBtn">← Previous</button><button id="nextBtn">Next →</button></div>
  <div class="progress"><i id="progressBar"></i></div><div class="between"><span id="counter">1 / 5</span><span id="phase">Ready to respond</span></div>
  <div class="response"><div class="topline"><h3>02 / YOUR PILOT READBACK</h3><span class="recording" id="recording"><i class="dot"></i> RECORDING</span></div><div class="responsebox empty" id="transcript">Your recognized speech will appear here…</div>
- <div class="microw"><button class="primary" id="micBtn">🎙 Start speaking</button><button id="stopBtn" disabled>Stop</button><button id="replayBtn" disabled>▶ Replay recording</button><button id="clearBtn" class="quiet">Clear</button></div>
- <div class="hint" id="micHint">Use a supported browser (Android Chrome or iOS Safari), allow microphone access, and keep an internet connection for browser speech recognition.</div></div>
+ <div class="microw"><button class="primary" id="micBtn">🎙 Start speaking</button><button id="stopBtn" disabled>Stop</button><button id="replayBtn" disabled>▶ Replay recording</button><button id="retryTranscribeBtn" disabled>↻ Retry transcription</button><button id="clearBtn" class="quiet">Clear</button></div>
+ <div class="hint" id="micHint">Recordings stay on this device until you press Stop. They are then sent securely to your configured transcription service for English speech-to-text.</div></div>
 </main>
 <aside class="side">
  <section class="card"><div class="topline"><h3>03 / PERFORMANCE</h3><span class="pill">PRACTICE ONLY</span></div><div class="score"><div class="ring" id="ring"><strong id="scoreNum">—</strong></div><div class="scoretext"><b id="scoreLabel">Awaiting response</b><span id="scoreSub">Complete a readback to see feedback</span></div></div><div class="metrics"><div class="metric"><span>Keyword coverage</span><b id="coverage">—</b></div><div class="metric"><span>Number accuracy</span><b id="numbers">—</b></div></div><p class="feedback" id="feedback">Feedback will appear after speech recognition.</p></section>
@@ -51,7 +51,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 <div class="scenario" id="opiCounter">Question 1 / 1</div><div class="opi-question" id="opiQuestion">Loading…</div>
 <div class="row" style="margin-top:10px"><button class="primary" id="opiPlayQuestion">▶ Play question</button><button id="opiPrev">← Previous</button><button id="opiNext">Next →</button><button id="opiRandom">↝ Random</button></div>
 <div class="field"><label>YOUR ANSWER</label><div class="responsebox empty" id="opiTranscript">Your recognized answer will appear here…</div></div>
-<div class="microw"><button class="primary" id="opiMicBtn">🎙 Record answer</button><button id="opiStopBtn" disabled>Stop</button><button id="opiReplayBtn" disabled>▶ Replay recording</button><button id="opiClearBtn" class="quiet">Clear</button></div>
+<div class="microw"><button class="primary" id="opiMicBtn">🎙 Record answer</button><button id="opiStopBtn" disabled>Stop</button><button id="opiReplayBtn" disabled>▶ Replay recording</button><button id="opiRetryTranscribeBtn" disabled>↻ Retry transcription</button><button id="opiClearBtn" class="quiet">Clear</button></div>
 </div><div><div class="topline"><h3>REFERENCE ANSWER</h3><button id="opiPlayReference">▶ Listen</button></div><div class="opi-reference" id="opiReference"></div><div class="field"><label>KEY IDEAS</label><div class="opi-reference" id="opiFocus"></div></div></div></div>
 <div style="height:1px;background:var(--line);margin:18px 0"></div><h3>PERFORMANCE REVIEW</h3>
 <div class="opi-metrics"><div class="metric"><span>Text-only estimate</span><b id="opiTotal">—</b></div><div class="metric"><span>Content coverage</span><b id="opiContent">—</b></div><div class="metric"><span>Comprehension / relevance</span><b id="opiComprehension">—</b></div><div class="metric"><span>Structure</span><b id="opiStructure">—</b></div><div class="metric"><span>Vocabulary</span><b id="opiVocabulary">—</b></div><div class="metric"><span>Pronunciation</span><b id="opiPronunciation">Not scored</b></div><div class="metric"><span>Fluency</span><b id="opiFluency">Not scored</b></div><div class="metric"><span>Interaction</span><b id="opiInteraction">Not scored</b></div></div><p class="hint">ICAO Level 4 reference: pronunciation, structure, vocabulary, fluency, comprehension and interaction. This tool only estimates text-based evidence for structure, vocabulary and relevance. It cannot award an ICAO level or reliably score pronunciation, speaking tempo, listening comprehension or multi-turn interaction.</p>
@@ -65,6 +65,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 <p class="hint">You can import TXT / DOCX question banks, or a PPTX topic deck. For PPTX, the trainer extracts slides containing one clear question and a corresponding answer. Imported questions are saved in this browser and become available to Random.</p>
 <p class="hint">Import format: QUESTION: … / ANSWER: … / optional KEY IDEAS: …; separate question blocks with a blank line. Whisper creates a transcript for the existing practice scoring system; it does not replace the scoring rules or provide phoneme-level pronunciation scoring. Replay your recording to review pronunciation. This is not an official ICAO OPI assessment.</p>
 </section>
+<section class="card"><h3>06 / CLOUD TRANSCRIPTION</h3><p class="hint">Audio is recorded on your phone and uploaded only after you press Stop. Configure your Cloudflare Worker endpoint below. Your Groq API key must remain in the Worker secret settings, never in this webpage.</p><div class="field"><label for="transcriptionEndpoint">Worker endpoint URL</label><input id="transcriptionEndpoint" type="url" placeholder="https://your-worker.your-subdomain.workers.dev"></div><div class="field"><label for="transcriptionToken">Optional app access token</label><input id="transcriptionToken" type="password" autocomplete="off" placeholder="Only if you configured APP_TOKEN in Worker"></div><div class="row"><button id="saveTranscriptionConfig" class="primary" type="button">Save transcription settings</button><button id="testTranscriptionConfig" type="button">Test connection</button></div><p class="hint" id="transcriptionConfigStatus">Not configured. Transcription will not start until the Worker URL is saved.</p></section>
 <section class="card"><h3>07 / VOICE SETTINGS</h3><div class="field"><label for="speechMode">Radiotelephony pronunciation</label><select id="speechMode"><option value="icao">ICAO pronunciation mode</option><option value="normal">Normal English TTS</option></select></div><div class="field"><label for="voiceSelect">OPI / general playback voice · English (Hong Kong) preferred</label><select id="voiceSelect"><option value="">Default system voice</option></select></div><div class="field"><label for="rate">Playback speed · <span id="rateValue">0.90×</span></label><input id="rate" type="range" min=".65" max="1.15" value=".9" step=".05" style="width:100%;accent-color:var(--cyan)"></div><p class="hint">OPI and reference playback prefer English (Hong Kong). LIVE EXERCISE uses a separate controller profile: it prefers an available mature-sounding English male voice, with a slightly lower pitch and measured cadence. If Android exposes only one voice, that voice must be used. Choose a voice manually to override the automatic selection.</p></section>
 </section>
 <div class="foot">ATC Voice Trainer · Independent practice tool · Not an official ICAO, PEPEC, EPTA or operator assessment.</div>
@@ -240,145 +241,60 @@ saved.forEach((v,i)=>{s=s.replace("ZZTOKEN"+i+"ZZ",v)});return s}
 function normalize(s){return s.toLowerCase().replace(/\bflight level\b/g,"fl").replace(/\bdecimal\b/g,".").replace(/\bfow[- ]?er\b/g,"4").replace(/\b(?:wun|one)\b/g,"1").replace(/\b(?:too|two)\b/g,"2").replace(/\b(?:tree|three)\b/g,"3").replace(/\b(?:four)\b/g,"4").replace(/\b(?:fife|five)\b/g,"5").replace(/\bsix\b/g,"6").replace(/\b(?:sev[- ]?en|seven)\b/g,"7").replace(/\b(?:ait|eight)\b/g,"8").replace(/\b(?:niner|nine)\b/g,"9").replace(/\bzero\b/g,"0").replace(/\b(\d{1,2}) left\b/g,"$1l").replace(/\b(\d{1,2}) right\b/g,"$1r").replace(/\b(\d{1,2}) centre\b/g,"$1c").replace(/[^a-z0-9. ]/g," ").replace(/\s+/g," ").trim().replace(/(\d) (?=\d)/g,"$1")}
 function score(){if(opiMode){scoreOPI();return}const e=currentTurn(),heard=normalize(recognized);if(!heard){toast("No speech was recognized. Try again.");return}const keys=e.keys||[],matched=keys.filter(k=>{const q=normalize(k);return heard.includes(q)});const cov=keys.length?Math.round(matched.length/keys.length*100):0;const nums=(e.atc.match(/\d+(?:\.\d+)?/g)||[]),numHit=nums.filter(n=>heard.replace(/,/g,"").includes(n.replace(/,/g,"")));const numScore=nums.length?Math.round(numHit.length/nums.length*100):100;const total=Math.round(cov*.65+numScore*.35);$("scoreNum").textContent=total;$("coverage").textContent=cov+"%";$("numbers").textContent=numScore+"%";$("ring").style.background="conic-gradient(var(--cyan) "+(total*3.6)+"deg,#233950 0deg)";$("scoreLabel").textContent=total>=85?"Strong readback":total>=65?"Good progress":"Needs another attempt";$("scoreSub").textContent=total+" / 100 practice score";const missing=keys.filter(k=>!matched.includes(k));$("feedback").innerHTML="<strong>"+matched.length+"/"+keys.length+" key phrases recognized.</strong> "+(missing.length?"Review: "+missing.map(escapeHtml).join(", ")+".":"All target phrases detected.")+" "+(numScore<100?"Check the numbers, frequencies and clearances carefully.":"Numbers in the controller instruction were detected.");}
 function showTranscript(t){recognized=t;if(opiMode){$("opiTranscript").textContent=t||"No speech recognized. Try again.";$("opiTranscript").classList.toggle("empty",!t);scoreOPI();return}$("transcript").textContent=t||"No speech recognized. Try again.";$("transcript").classList.toggle("empty",!t);score();assessDynamic()}
-let recordingMode="atc",recognitionStopRequested=false,recognitionFinalizeTimer=null;
-function finalizeNativeRecognition(r,mode,finalText,errorText){
- if(recognition===r)recognition=null;
- if(recognitionFinalizeTimer){clearTimeout(recognitionFinalizeTimer);recognitionFinalizeTimer=null}
- recognized=(finalText||recognized||"").trim();
- if(recognized)showTranscriptForMode(recognized,mode);
- else updateTranscriptStatus(errorText||recognitionErrorText||"The browser did not return a transcript. Your audio recording is preserved; use Playback to review it.",mode);
- recognitionStopRequested=false;
+let recordingMode="atc",lastRecordingBlob=null,lastRecordingMode="atc",transcriptionBusy=false;
+function showTranscriptForMode(t,mode){opiMode=mode==="opi";showTranscript(t)}
+function transcriptStatus(message,mode){const target=mode==="opi"?"opiTranscript":"transcript";$(target).textContent=message;$(target).classList.add("empty")}
+function getTranscriptionConfig(){return {endpoint:(localStorage.getItem("atcvtTranscriptionEndpoint")||"").trim().replace(/\/+$/,""),token:localStorage.getItem("atcvtTranscriptionToken")||""}}
+function updateTranscriptionConfigStatus(message){const el=$("transcriptionConfigStatus");if(el)el.textContent=message}
+async function transcribeAudio(blob,mode){
+ if(!blob||!blob.size)throw new Error("The recording is empty. Please record again.");
+ const cfg=getTranscriptionConfig();if(!cfg.endpoint)throw new Error("Transcription service is not configured. Add your Cloudflare Worker URL in 06 / CLOUD TRANSCRIPTION.");
+ if(blob.size>24*1024*1024)throw new Error("Recording exceeds the 24 MB upload limit. Record a shorter answer.");
+ const mime=blob.type||"audio/webm",ext=/mp4|m4a/i.test(mime)?"m4a":/ogg/i.test(mime)?"ogg":/wav/i.test(mime)?"wav":"webm";
+ const form=new FormData();form.append("file",blob,"pilot-answer."+ext);form.append("mode",mode);
+ const headers={};if(cfg.token)headers["X-App-Token"]=cfg.token;
+ const target=mode==="opi"?"opiTranscript":"transcript";$(target).textContent="Uploading recording and transcribing…";$(target).classList.remove("empty");
+ const response=await fetch(cfg.endpoint+"/transcribe",{method:"POST",headers,body:form});let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(data.error||("Transcription service returned HTTP "+response.status));
+ const transcript=String(data.text||"").trim();if(!transcript)throw new Error("The transcription service returned an empty transcript. Your recording is preserved; try again.");
+ showTranscriptForMode(transcript,mode);if(mode==="atc")$("phase").textContent="Transcription complete — review your readback";return transcript;
 }
-function speechRecognitionConstructor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
-function recognitionErrorMessage(code){
- const messages={
-  "not-allowed":"Microphone or speech-recognition permission was denied. Check browser and system permissions.",
-  "service-not-allowed":"The browser speech-recognition service is unavailable or blocked.",
-  "no-speech":"No speech was detected. Try speaking closer to the microphone.",
-  "audio-capture":"The browser could not access an audio input device.",
-  "network":"The browser speech-recognition service reported a network problem.",
-  "language-not-supported":"English speech recognition is not supported by this browser or device.",
-  "aborted":"Speech recognition was stopped."
- };
- return messages[code]||("Speech recognition error: "+code);
-}
-function updateTranscriptStatus(message,mode){
- const target=mode==="opi"?"opiTranscript":"transcript";
- if(!recognized){$(target).textContent=message;$(target).classList.add("empty")}
-}
-function startNativeRecognition(mode){
- const Recognition=speechRecognitionConstructor();
- if(!Recognition)return false;
- try{
-  const r=new Recognition();
-  let finalTranscript="";
-  recognition=r;
-  r.lang="en-GB";
-  r.continuous=true;
-  r.interimResults=true;
-  r.maxAlternatives=1;
-  r.onresult=e=>{
-   let finalText="",interimText="";
-   for(let i=e.resultIndex;i<e.results.length;i++){
-    const part=e.results[i][0]?.transcript||"";
-    if(e.results[i].isFinal)finalText+=part+" ";
-    else interimText+=part;
-   }
-   if(finalText.trim())finalTranscript=(finalTranscript+" "+finalText.trim()).replace(/\\s+/g," ").trim();
-   const display=(finalTranscript+(interimText?" "+interimText:"")).trim();
-   // Keep interim words as a fallback in case the mobile service ends before finalizing.
-   if(display){recognized=display;showTranscriptForMode(display,mode);}
-  };
-  r.onerror=e=>{
-   const code=e.error||"unknown";
-   // "aborted" is commonly emitted by mobile browsers while Stop is being processed.
-   // It is not a useful recognition result and must not replace any partial transcript.
-   if(code==="aborted"){
-    if(!recognitionStopRequested&&!recognized.trim())recognitionErrorText="";
-    return;
-   }
-   recognitionErrorText=recognitionErrorMessage(code);
-   if(!recognized.trim())updateTranscriptStatus(recognitionErrorText+" Your audio recording is preserved; use Playback if needed.",mode);
-  };
-  r.onend=()=>{
-   if(recognitionStopRequested)finalizeNativeRecognition(r,mode,finalTranscript,recognitionErrorText);
-   else if(recognition===r)recognition=null;
-  };
-  r.start();
-  return true;
- }catch(e){
-  recognition=null;
-  recognitionErrorText=e?.message||String(e);
-  return false;
- }
+async function runTranscription(blob,mode){
+ if(transcriptionBusy)return;transcriptionBusy=true;const btn=mode==="opi"?$("opiRetryTranscribeBtn"):$("retryTranscribeBtn");if(btn)btn.disabled=true;
+ try{await transcribeAudio(blob,mode)}catch(e){transcriptStatus("Transcription failed: "+(e.message||String(e))+" Your recording is saved. Check the service settings or tap Retry transcription.",mode);if(mode==="atc")$("phase").textContent="Recording saved — transcription failed"}
+ finally{transcriptionBusy=false;if(btn)btn.disabled=!lastRecordingBlob}
 }
 async function startRecognition(){
- if(recognition||(recorder&&recorder.state!=="inactive")){toast("A recording session is already active.");return}
- const target=opiMode?"opiTranscript":"transcript";
- recordingMode=opiMode?"opi":"atc";
- recognized="";
- recognitionErrorText="";
- recognitionStopRequested=false;
+ if(recorder&&recorder.state!=="inactive"){toast("A recording session is already active.");return}
+ const target=opiMode?"opiTranscript":"transcript";recordingMode=opiMode?"opi":"atc";recognized="";lastRecordingBlob=null;
+ const retry=recordingMode==="opi"?$("opiRetryTranscribeBtn"):$("retryTranscribeBtn");if(retry)retry.disabled=true;
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires HTTPS and a supported browser.");
   if(!window.MediaRecorder)throw new Error("Audio recording is not supported in this browser.");
-  stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  chunks=[];
-  const mimeCandidates=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
-  const mimeType=mimeCandidates.find(t=>window.MediaRecorder.isTypeSupported?.(t));
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});chunks=[];
+  const candidates=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"],mimeType=candidates.find(t=>window.MediaRecorder.isTypeSupported?.(t));
   recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-   if(chunks.length){
-    const actualType=recorder.mimeType||chunks.find(x=>x.type)?.type||"";
-    const blob=new Blob(chunks,{type:actualType});
-    if(recordedUrl)URL.revokeObjectURL(recordedUrl);
-    recordedUrl=URL.createObjectURL(blob);
-    $("replayBtn").disabled=false;
-    $("opiReplayBtn").disabled=false;
-   }
-   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-   if(!recognition&&recognized.trim())showTranscriptForMode(recognized.trim(),recordingMode);
-   else if(!recognition&&!recognized.trim())updateTranscriptStatus(recognitionErrorText||"No transcript received. Your recording is preserved; use Playback to review it.",recordingMode);
+  recorder.onstop=async()=>{
+   const type=recorder.mimeType||chunks.find(x=>x.type)?.type||"application/octet-stream";
+   if(chunks.length){const blob=new Blob(chunks,{type});lastRecordingBlob=blob;lastRecordingMode=recordingMode;if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);
+    $("replayBtn").disabled=false;$("opiReplayBtn").disabled=false;$("retryTranscribeBtn").disabled=false;$("opiRetryTranscribeBtn").disabled=false;await runTranscription(blob,recordingMode)
+   }else transcriptStatus("No audio data was captured. Please record again.",recordingMode);
+   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}chunks=[];
   };
-  recorder.start();
-  const nativeStarted=startNativeRecognition(recordingMode);
-  if(recordingMode==="opi"){$("opiMicBtn").disabled=true;$("opiStopBtn").disabled=false;}
-  else{$("micBtn").disabled=true;$("stopBtn").disabled=false;$("recording").classList.add("on");$("phase").textContent="Recording — live browser speech recognition";}
-  $(target).textContent=nativeStarted?"Listening… speak clearly, then press Stop.":"Recording… speech recognition is unavailable in this browser. Your recording will still be saved for Playback.";
-  $(target).classList.remove("empty");
- }catch(e){
-  if(recorder&&recorder.state!=="inactive")try{recorder.stop()}catch(_){}
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-  recorder=null;
-  toast("Could not start recording: "+e.message);
- }
+  recorder.start(500);
+  if(recordingMode==="opi"){$("opiMicBtn").disabled=true;$("opiStopBtn").disabled=false}
+  else{$("micBtn").disabled=true;$("stopBtn").disabled=false;$("recording").classList.add("on");$("phase").textContent="Recording locally — press Stop to upload"}
+  $(target).textContent="Recording on this device… press Stop when finished.";$(target).classList.remove("empty");
+ }catch(e){if(recorder&&recorder.state!=="inactive")try{recorder.stop()}catch(_){}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}recorder=null;toast("Could not start recording: "+e.message)}
 }
 function stopRecording(){
- const mode=recordingMode;
- if(recognition){
-  const activeRecognition=recognition;
-  recognitionStopRequested=true;
-  try{activeRecognition.stop()}catch(e){
-   finalizeNativeRecognition(activeRecognition,mode,recognized,recognitionErrorText||"Speech recognition could not be stopped cleanly.");
-  }
-  if(recognitionStopRequested){
-   if(recognitionFinalizeTimer)clearTimeout(recognitionFinalizeTimer);
-   recognitionFinalizeTimer=setTimeout(()=>{
-    if(recognition===activeRecognition&&recognitionStopRequested){
-     try{activeRecognition.abort()}catch(e){}
-     finalizeNativeRecognition(activeRecognition,mode,recognized,"The browser speech service did not return a final transcript. Any partial words are shown above; your full recording is preserved for Playback.");
-    }
-   },8000);
-  }
- }else{
-  updateTranscriptStatus(recognized||recognitionErrorText||"Speech recognition is unavailable. Your audio recording will still be saved for Playback.",mode);
- }
- if(recorder&&recorder.state!=="inactive")recorder.stop();
- if(mode==="opi"){$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true;}
- else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Recording saved — finalizing transcript";}
+ const mode=recordingMode;if(recorder&&recorder.state!=="inactive"){
+  if(mode==="opi"){$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true}
+  else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Saving recording…"}
+  transcriptStatus("Recording saved locally. Preparing secure upload…",mode);try{recorder.stop()}catch(e){transcriptStatus("Could not finish recording: "+e.message,mode)}
+ }else toast("There is no active recording.")
 }
-
 function switchWorkspace(mode){const opi=mode==="opi";$("atcWorkspace").classList.toggle("hidden",opi);$("opiWorkspace").classList.toggle("hidden",!opi);$("tabAtc").classList.toggle("active",!opi);$("tabOpi").classList.toggle("active",opi);if(opi)opiRender();}
 $("tabAtc").onclick=()=>switchWorkspace("atc");$("tabOpi").onclick=()=>switchWorkspace("opi");
 
@@ -449,9 +365,9 @@ function scoreOPI(){
 function opiSpeak(t){if(!t)return;speechSynthesis.cancel();const v=selectedPlaybackVoice(),u=new SpeechSynthesisUtterance(t);u.rate=parseFloat($("rate").value);if(v)u.voice=v;u.lang=v?.lang||"en-HK";speechSynthesis.speak(u)}
 function opiExport(){const s=opiQuestions.map(q=>"QUESTION: "+q.question+"\nANSWER: "+q.answer+"\nKEY IDEAS:\n"+(q.focus||[]).join("\n")).join("\n\n"),b=new Blob([s],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="opi-interview-question-bank.txt";a.click();URL.revokeObjectURL(u)}
 
-$("opiMicBtn").onclick=()=>{if(!opiCurrent()){toast("Add or import a question first.");return}opiMode=true;recognized="";$("opiTranscript").textContent="Listening…";$("opiTranscript").classList.remove("empty");startRecognition()};$("opiStopBtn").onclick=stopRecording;$("opiReplayBtn").onclick=()=>{if(recordedUrl)new Audio(recordedUrl).play()};$("opiClearBtn").onclick=()=>{recognized="";$("opiTranscript").textContent="Your recognized answer will appear here…";$("opiTranscript").classList.add("empty");$("opiTotal").textContent="—";$("opiAdvice").textContent="Record an answer to receive feedback."};$("opiPlayQuestion").onclick=()=>opiSpeak(opiCurrent()?.question);$("opiPlayReference").onclick=()=>opiSpeak(opiCurrent()?.answer);$("opiPrev").onclick=()=>{if(opiIdx>0){opiIdx--;opiRender()}};$("opiNext").onclick=()=>{if(opiIdx<opiQuestions.length-1){opiIdx++;opiRender()}};$("opiRandom").onclick=()=>{if(opiQuestions.length){let next=opiIdx;if(opiQuestions.length>1)while(next===opiIdx)next=Math.floor(Math.random()*opiQuestions.length);else next=0;opiIdx=next;opiRender()}};$("opiApply").onclick=()=>opiEdit(false);$("opiAdd").onclick=()=>opiEdit(true);$("opiSave").onclick=()=>{localStorage.setItem("atcVoiceTrainerOPIQuestionsV1",JSON.stringify(opiQuestions));toast("OPI bank saved in this browser.")};$("opiExport").onclick=opiExport;$("opiImport").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let raw;if(f.name.toLowerCase().endsWith(".pptx")){opiQuestions=await parseOpiPptx(f);opiIdx=0;opiRender();localStorage.setItem("atcVoiceTrainerOPIQuestionsV1",JSON.stringify(opiQuestions));toast("Imported and saved "+opiQuestions.length+" OPI questions from PPTX.");e.target.value="";return}else if(f.name.toLowerCase().endsWith(".docx")){if(!window.mammoth)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});raw=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}else raw=await f.text();const blocks=raw.split(/\n\s*\n/g).map(x=>x.trim()).filter(Boolean),parsed=[];for(const b of blocks){const qm=b.match(/QUESTION\s*:\s*([\s\S]*?)(?=\n\s*ANSWER\s*:|$)/i),am=b.match(/ANSWER\s*:\s*([\s\S]*?)(?=\n\s*KEY\s*IDEAS\s*:|$)/i),km=b.match(/KEY\s*IDEAS\s*:\s*([\s\S]*)/i);if(qm&&am&&qm[1].trim()&&am[1].trim())parsed.push({question:qm[1].trim(),answer:am[1].trim(),focus:km?km[1].split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean):[]})}if(!parsed.length)throw Error("No QUESTION: / ANSWER: blocks found.");opiQuestions=parsed;opiIdx=0;opiRender();toast("Imported "+parsed.length+" OPI questions.")}catch(err){toast("Import failed: "+err.message)}e.target.value=""};
+$("opiMicBtn").onclick=()=>{if(!opiCurrent()){toast("Add or import a question first.");return}opiMode=true;recognized="";$("opiTranscript").textContent="Recording…";$("opiTranscript").classList.remove("empty");startRecognition()};$("opiStopBtn").onclick=stopRecording;$("opiReplayBtn").onclick=()=>{if(recordedUrl)new Audio(recordedUrl).play()};$("opiClearBtn").onclick=()=>{recognized="";$("opiTranscript").textContent="Your recognized answer will appear here…";$("opiTranscript").classList.add("empty");$("opiTotal").textContent="—";$("opiAdvice").textContent="Record an answer to receive feedback."};$("opiPlayQuestion").onclick=()=>opiSpeak(opiCurrent()?.question);$("opiPlayReference").onclick=()=>opiSpeak(opiCurrent()?.answer);$("opiPrev").onclick=()=>{if(opiIdx>0){opiIdx--;opiRender()}};$("opiNext").onclick=()=>{if(opiIdx<opiQuestions.length-1){opiIdx++;opiRender()}};$("opiRandom").onclick=()=>{if(opiQuestions.length){let next=opiIdx;if(opiQuestions.length>1)while(next===opiIdx)next=Math.floor(Math.random()*opiQuestions.length);else next=0;opiIdx=next;opiRender()}};$("opiApply").onclick=()=>opiEdit(false);$("opiAdd").onclick=()=>opiEdit(true);$("opiSave").onclick=()=>{localStorage.setItem("atcVoiceTrainerOPIQuestionsV1",JSON.stringify(opiQuestions));toast("OPI bank saved in this browser.")};$("opiExport").onclick=opiExport;$("opiImport").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let raw;if(f.name.toLowerCase().endsWith(".pptx")){opiQuestions=await parseOpiPptx(f);opiIdx=0;opiRender();localStorage.setItem("atcVoiceTrainerOPIQuestionsV1",JSON.stringify(opiQuestions));toast("Imported and saved "+opiQuestions.length+" OPI questions from PPTX.");e.target.value="";return}else if(f.name.toLowerCase().endsWith(".docx")){if(!window.mammoth)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});raw=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}else raw=await f.text();const blocks=raw.split(/\n\s*\n/g).map(x=>x.trim()).filter(Boolean),parsed=[];for(const b of blocks){const qm=b.match(/QUESTION\s*:\s*([\s\S]*?)(?=\n\s*ANSWER\s*:|$)/i),am=b.match(/ANSWER\s*:\s*([\s\S]*?)(?=\n\s*KEY\s*IDEAS\s*:|$)/i),km=b.match(/KEY\s*IDEAS\s*:\s*([\s\S]*)/i);if(qm&&am&&qm[1].trim()&&am[1].trim())parsed.push({question:qm[1].trim(),answer:am[1].trim(),focus:km?km[1].split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean):[]})}if(!parsed.length)throw Error("No QUESTION: / ANSWER: blocks found.");opiQuestions=parsed;opiIdx=0;opiRender();toast("Imported "+parsed.length+" OPI questions.")}catch(err){toast("Import failed: "+err.message)}e.target.value=""};
 $("dynStart").onclick=startDynamic;$("dynRepeat").onclick=()=>{if(dynamicActive)speak();else toast("Start the dynamic flight first.")};$("dynReset").onclick=resetDynamic;updateDynamic();
-["editTitle","editAtc","editPilot","editKeys"].forEach(id=>{$(id).addEventListener("change",()=>{try{const item=editorExercise();if(exercises[idx].turns){exercises[idx].turns[turnIdx]=item}else{exercises[idx]=item}const e=exercises[idx],t=currentTurn();$("scenario").textContent="Scenario "+String(idx+1).padStart(2,"0")+" · "+e.title+(e.turns?" · Turn "+(turnIdx+1)+"/"+e.turns.length:"");$("atcText").textContent=t.atc;const isScenario=/[\\u3400-\\u9fff]/.test(t.atc);$("atcText").parentElement.querySelector("small").textContent=isScenario?"SCENARIO · READ AND RESPOND IN ENGLISH":"ATC · CONTROLLER";$("playBtn").textContent=isScenario?"▶ Play model phrase":"▶ Play ATC";$("speechPreview").textContent=isScenario?"Read the Chinese situation, then give the English pilot response.":("ICAO playback preview: "+icaoPronounce(t.atc));$("exerciseList").querySelectorAll(".item")[0];}catch(err){toast(err.message)}})});$("addExerciseBtn").onclick=()=>applyEditor(true);$("saveLibraryBtn").onclick=saveLibrary;$("exportLibraryBtn").onclick=exportLibrary;$("playBtn").onclick=speak;$("repeatBtn").onclick=speak;$("slowBtn").onclick=()=>{slow=!slow;$("rate").value=slow?".75":".9";$("rateValue").textContent=parseFloat($("rate").value).toFixed(2)+"×";$("slowBtn").textContent=slow?"1.00× speed":"0.85× speed"};$("prevBtn").onclick=()=>{idx--;turnIdx=0;render()};$("nextBtn").onclick=()=>{idx++;turnIdx=0;render()};$("nextTurnBtn").onclick=()=>{if(exercises[idx].turns&&turnIdx<exercises[idx].turns.length-1){turnIdx++;render()}};$("categoryFilter").onchange=()=>{render()};$("randomBtn").onclick=()=>{const cat=$("categoryFilter").value,choices=exercises.map((e,i)=>({e,i})).filter(x=>cat==="all"||categoryOf(x.e)===cat);if(choices.length){let pick=choices[Math.floor(Math.random()*choices.length)].i;if(choices.length>1&&pick===idx)pick=choices[(choices.findIndex(x=>x.i===idx)+1)%choices.length].i;idx=pick;turnIdx=0;render()}};$("micBtn").onclick=()=>{opiMode=false;startRecognition()};$("stopBtn").onclick=stopRecording;$("clearBtn").onclick=()=>{if(recorder&&recorder.state!=="inactive")stopRecording();resetResponse()};$("replayBtn").onclick=()=>{if(recordedUrl)new Audio(recordedUrl).play()};$("rate").oninput=()=>{$("rateValue").textContent=parseFloat($("rate").value).toFixed(2)+"×"};
+["editTitle","editAtc","editPilot","editKeys"].forEach(id=>{$(id).addEventListener("change",()=>{try{const item=editorExercise();if(exercises[idx].turns){exercises[idx].turns[turnIdx]=item}else{exercises[idx]=item}const e=exercises[idx],t=currentTurn();$("scenario").textContent="Scenario "+String(idx+1).padStart(2,"0")+" · "+e.title+(e.turns?" · Turn "+(turnIdx+1)+"/"+e.turns.length:"");$("atcText").textContent=t.atc;const isScenario=/[\\u3400-\\u9fff]/.test(t.atc);$("atcText").parentElement.querySelector("small").textContent=isScenario?"SCENARIO · READ AND RESPOND IN ENGLISH":"ATC · CONTROLLER";$("playBtn").textContent=isScenario?"▶ Play model phrase":"▶ Play ATC";$("speechPreview").textContent=isScenario?"Read the Chinese situation, then give the English pilot response.":("ICAO playback preview: "+icaoPronounce(t.atc));$("exerciseList").querySelectorAll(".item")[0];}catch(err){toast(err.message)}})});$("addExerciseBtn").onclick=()=>applyEditor(true);$("saveLibraryBtn").onclick=saveLibrary;$("exportLibraryBtn").onclick=exportLibrary;$("playBtn").onclick=speak;$("repeatBtn").onclick=speak;$("slowBtn").onclick=()=>{slow=!slow;$("rate").value=slow?".75":".9";$("rateValue").textContent=parseFloat($("rate").value).toFixed(2)+"×";$("slowBtn").textContent=slow?"1.00× speed":"0.85× speed"};$("prevBtn").onclick=()=>{idx--;turnIdx=0;render()};$("nextBtn").onclick=()=>{idx++;turnIdx=0;render()};$("nextTurnBtn").onclick=()=>{if(exercises[idx].turns&&turnIdx<exercises[idx].turns.length-1){turnIdx++;render()}};$("categoryFilter").onchange=()=>{render()};$("randomBtn").onclick=()=>{const cat=$("categoryFilter").value,choices=exercises.map((e,i)=>({e,i})).filter(x=>cat==="all"||categoryOf(x.e)===cat);if(choices.length){let pick=choices[Math.floor(Math.random()*choices.length)].i;if(choices.length>1&&pick===idx)pick=choices[(choices.findIndex(x=>x.i===idx)+1)%choices.length].i;idx=pick;turnIdx=0;render()}};$("micBtn").onclick=()=>{opiMode=false;startRecognition()};$("stopBtn").onclick=stopRecording;$("clearBtn").onclick=()=>{if(recorder&&recorder.state!=="inactive")stopRecording();resetResponse()};$("replayBtn").onclick=()=>{if(recordedUrl)new Audio(recordedUrl).play()};$("retryTranscribeBtn").onclick=()=>runTranscription(lastRecordingBlob,lastRecordingMode);$("opiRetryTranscribeBtn").onclick=()=>runTranscription(lastRecordingBlob,lastRecordingMode);$("saveTranscriptionConfig").onclick=()=>{const endpoint=$("transcriptionEndpoint").value.trim().replace(/\/+$/,"");if(endpoint&&!/^https:\/\//i.test(endpoint)){updateTranscriptionConfigStatus("Please enter a valid HTTPS Worker URL.");return}localStorage.setItem("atcvtTranscriptionEndpoint",endpoint);localStorage.setItem("atcvtTranscriptionToken",$("transcriptionToken").value.trim());updateTranscriptionConfigStatus(endpoint?"Settings saved in this browser.":"Worker URL cleared.");toast("Transcription settings saved.")};$("testTranscriptionConfig").onclick=async()=>{const cfg=getTranscriptionConfig();if(!cfg.endpoint){updateTranscriptionConfigStatus("Enter and save your Worker URL first.");return}try{const res=await fetch(cfg.endpoint+"/health",{headers:cfg.token?{"X-App-Token":cfg.token}:{}});const data=await res.json();if(!res.ok)throw new Error(data.error||("HTTP "+res.status));updateTranscriptionConfigStatus("Connection successful. Worker is ready.")}catch(e){updateTranscriptionConfigStatus("Connection test failed: "+e.message)}};$("rate").oninput=()=>{$("rateValue").textContent=parseFloat($("rate").value).toFixed(2)+"×"};
 function parseAtcQuestionBank(raw){
  const lines=String(raw||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);
  const heading=/^\s*\d+\s*\.?\s*([A-Z]{2,4}\d{2,5})\s*$/i,numbered=/^\s*(\d{1,2})\s*[.)]\s*(.*)$/;
@@ -477,6 +393,6 @@ $("fileInput").onchange=async e=>{const file=e.target.files[0];if(!file)return;t
  exercises=exercises.concat(fresh);idx=Math.max(0,exercises.length-fresh.length);turnIdx=0;custom=true;render();try{localStorage.setItem("atcVoiceTrainerExercisesV1",JSON.stringify(exercises))}catch(saveErr){}
  toast("Recognized "+parsed.length+" items; added "+fresh.length+" new exercises.");
  }catch(err){toast("Import failed: "+err.message)}e.target.value=""};
-if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;document.getElementById("voiceSelect").addEventListener("change",()=>{voiceManuallySelected=true})}try{const os=localStorage.getItem("atcVoiceTrainerOPIQuestionsV1");if(os)opiQuestions=JSON.parse(os)}catch(e){}if(!opiQuestions.length)opiQuestions=[{question:"Describe a situation in which you had to manage an unexpected problem during a flight.",answer:"First, I would identify the nature of the problem and assess its operational impact. Then, I would follow the relevant checklist and company procedures, communicate effectively with the other crew member and ATC, and continuously monitor the aircraft. If necessary, I would consider the safest available option, such as requesting a diversion. After the flight, I would report the event and share lessons learned.",focus:["identify the problem","assess operational impact","follow checklist and procedures","communicate with crew and ATC","monitor the aircraft","consider diversion","report and share lessons learned"]}];opiRender();opiMode=false;try{const saved=localStorage.getItem("atcVoiceTrainerExercisesV1");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length){const merged=[...defaults];parsed.forEach(item=>{const i=merged.findIndex(x=>x.title===item.title);if(i>=0)merged[i]=item;else if(!merged.some(x=>x.title===item.title))merged.push(item)});exercises=merged}}}catch(e){}render();
+if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;document.getElementById("voiceSelect").addEventListener("change",()=>{voiceManuallySelected=true})}try{const os=localStorage.getItem("atcVoiceTrainerOPIQuestionsV1");if(os)opiQuestions=JSON.parse(os)}catch(e){}if(!opiQuestions.length)opiQuestions=[{question:"Describe a situation in which you had to manage an unexpected problem during a flight.",answer:"First, I would identify the nature of the problem and assess its operational impact. Then, I would follow the relevant checklist and company procedures, communicate effectively with the other crew member and ATC, and continuously monitor the aircraft. If necessary, I would consider the safest available option, such as requesting a diversion. After the flight, I would report the event and share lessons learned.",focus:["identify the problem","assess operational impact","follow checklist and procedures","communicate with crew and ATC","monitor the aircraft","consider diversion","report and share lessons learned"]}];opiRender();opiMode=false;try{$("transcriptionEndpoint").value=localStorage.getItem("atcvtTranscriptionEndpoint")||"";$("transcriptionToken").value=localStorage.getItem("atcvtTranscriptionToken")||"";updateTranscriptionConfigStatus($("transcriptionEndpoint").value?"Worker URL loaded from this browser.":"Not configured. Add your Worker URL to enable transcription.");}catch(e){}try{const saved=localStorage.getItem("atcVoiceTrainerExercisesV1");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length){const merged=[...defaults];parsed.forEach(item=>{const i=merged.findIndex(x=>x.title===item.title);if(i>=0)merged[i]=item;else if(!merged.some(x=>x.title===item.title))merged.push(item)});exercises=merged}}}catch(e){}render();
 </script>
 </body></html>
