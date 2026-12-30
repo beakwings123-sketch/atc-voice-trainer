@@ -75,8 +75,9 @@ export default {
       }
 
       const contentType = (file.type || "").toLowerCase();
+      const baseType = contentType.split(";")[0].trim();
       const allowedTypes = ["audio/mp4", "audio/webm", "audio/ogg", "audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp3", "audio/m4a", "application/octet-stream"];
-      if (contentType && !allowedTypes.includes(contentType) && !contentType.includes("opus")) {
+      if (baseType && !allowedTypes.includes(baseType) && !contentType.includes("opus")) {
         return json({ error: "Unsupported audio format: " + contentType }, 415, allowedOrigin);
       }
 
