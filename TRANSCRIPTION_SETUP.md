@@ -25,7 +25,7 @@ The Worker uses `whisper-large-v3-turbo` by default. Groq's free-tier limits and
    - Optional text variable `GROQ_MODEL`: `whisper-large-v3-turbo`
 7. Save and redeploy if prompted.
 
-The Worker Free plan currently lists 100,000 requests/day and a 100 MB incoming request-body limit on Free zones. The transcription proxy itself rejects audio larger than 24 MB. Check Cloudflare's current limits: https://developers.cloudflare.com/workers/platform/limits/
+The Cloudflare Workers Free plan currently lists 100,000 requests/day and a 100 MB incoming request-body limit on Free zones. Groq's current published Free Plan Limits table lists 10 requests/minute, 100 requests/day, and 1,800 audio seconds/hour plus 7,200 audio seconds/day for Whisper models; your account Limits page is authoritative and these values may change. The transcription proxy itself rejects audio larger than 24 MB. Check Groq's current limits at https://console.groq.com/docs/rate-limits and Cloudflare's limits at: https://developers.cloudflare.com/workers/platform/limits/
 
 ## 3. Configure the website
 
