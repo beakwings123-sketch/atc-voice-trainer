@@ -1,0 +1,111 @@
+const DEFAULT_ORIGIN = "https://beakwings123-sketch.github.io";
+const MAX_AUDIO_BYTES = 24 * 1024 * 1024;
+
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-App-Token",
+      "Vary": "Origin",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let out = 0;
+  for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return out === 0;
+}
+
+export default {
+  async fetch(request, env) {
+    const requestOrigin = request.headers.get("Origin") || "";
+    const allowedOrigin = env.ALLOWED_ORIGIN || DEFAULT_ORIGIN;
+    if (requestOrigin !== allowedOrigin) {
+      return new Response("Origin not allowed", { status: 403 });
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": allowedOrigin,
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, X-App-Token",
+          "Access-Control-Max-Age": "86400",
+          "Vary": "Origin"
+        }
+      });
+    }
+
+    const url = new URL(request.url);
+    if (url.pathname !== "/health" && url.pathname !== "/transcribe") {
+      return json({ error: "Not found" }, 404, allowedOrigin);
+    }
+
+    if (env.APP_TOKEN && !safeEqual(request.headers.get("X-App-Token") || "", env.APP_TOKEN)) {
+      return json({ error: "Unauthorized. Check the app access token." }, 401, allowedOrigin);
+    }
+
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({ ok: true, service: "ATC Voice Trainer transcription proxy" }, 200, allowedOrigin);
+    }
+
+    if (url.pathname !== "/transcribe" || request.method !== "POST") {
+      return json({ error: "Method not allowed" }, 405, allowedOrigin);
+    }
+
+    if (!env.GROQ_API_KEY) {
+      return json({ error: "Worker is missing the GROQ_API_KEY secret." }, 500, allowedOrigin);
+    }
+
+    try {
+      const incoming = await request.formData();
+      const file = incoming.get("file");
+      if (!(file instanceof File) || !file.size) {
+        return json({ error: "No audio file was received." }, 400, allowedOrigin);
+      }
+      if (file.size > MAX_AUDIO_BYTES) {
+        return json({ error: "Audio exceeds the 24 MB upload limit. Please record a shorter answer." }, 413, allowedOrigin);
+      }
+
+      const contentType = (file.type || "").toLowerCase();
+      const allowedTypes = ["audio/mp4", "audio/webm", "audio/ogg", "audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp3", "audio/m4a", "application/octet-stream"];
+      if (contentType && !allowedTypes.includes(contentType) && !contentType.includes("opus")) {
+        return json({ error: "Unsupported audio format: " + contentType }, 415, allowedOrigin);
+      }
+
+      const payload = new FormData();
+      payload.append("file", file, file.name || "pilot-answer.webm");
+      payload.append("model", env.GROQ_MODEL || "whisper-large-v3-turbo");
+      payload.append("language", "en");
+      payload.append("response_format", "json");
+      payload.append("temperature", "0");
+      payload.append("prompt", "Aviation radiotelephony and airline pilot communication. Terms may include ATC, readback, clearance, runway, heading, flight level, altitude, squawk, QNH, QFE, ILS, approach, go-around, landing gear, hydraulic, engine, turbulence, MAYDAY, PAN PAN, callsign and airline operations. Transcribe exactly what the speaker says. Preserve spoken numbers and do not correct or complete the speaker's words.");
+
+      const upstream = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env.GROQ_API_KEY },
+        body: payload
+      });
+
+      const raw = await upstream.text();
+      let result;
+      try { result = JSON.parse(raw); } catch { result = { error: raw.slice(0, 500) }; }
+      if (!upstream.ok) {
+        const message = result?.error?.message || result?.error || ("Groq API returned HTTP " + upstream.status);
+        return json({ error: String(message).slice(0, 500), upstreamStatus: upstream.status }, upstream.status, allowedOrigin);
+      }
+
+      const text = String(result?.text || "").trim();
+      return json({ text, model: env.GROQ_MODEL || "whisper-large-v3-turbo" }, 200, allowedOrigin);
+    } catch (error) {
+      return json({ error: "Transcription request failed: " + String(error?.message || error).slice(0, 300) }, 500, allowedOrigin);
+    }
+  }
+};
