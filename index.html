@@ -260,6 +260,19 @@ function renderLiveSpeechText(mode){
  if(el.tagName==="TEXTAREA")el.value=text||"Listening for your answer…";
  else el.textContent=text||"Listening for your answer…";
  el.classList.toggle("empty",!text);
+ // Keep the scoring state in sync with the transcript as Safari emits results.
+ // Some browsers deliver the last usable result before the recording onstop callback.
+ if(text){
+  recognized=text;
+  if(mode==="opi"){
+   opiMode=true;
+   scoreOPI();
+  }else{
+   opiMode=false;
+   score();
+   assessDynamic();
+  }
+ }
 }
 function speechErrorDescription(code){
  return ({"not-allowed":"Microphone or speech-recognition permission was denied.","service-not-allowed":"The browser speech-recognition service is unavailable or blocked.","network":"The browser speech service reported a network error; an internet connection may be required.","no-speech":"The browser did not detect speech.","audio-capture":"The browser could not capture microphone audio.","language-not-supported":"The selected recognition language is not supported.","aborted":"Recognition was stopped by the browser."})[code]||("Speech recognition error: "+code);
