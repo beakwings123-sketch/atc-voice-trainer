@@ -1,0 +1,10 @@
+{
+  "name": "atc-voice-trainer",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ATC radio communication trainer with a Cloudflare Worker transcription proxy",
+  "scripts": {
+    "test:worker": "node worker.test.mjs"
+  }
+}
