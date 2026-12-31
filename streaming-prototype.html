@@ -34,7 +34,7 @@
 <div class="metric"><span class="muted">Audio sample rate</span><b id="sampleRate">—</b></div>
 <div class="metric"><span class="muted">Audio frames sent</span><b id="frames">0</b></div>
 </div>
-<div class="row" style="margin-top:12px"><button id="play" disabled>▶ Play local recording</button><button id="copy">Copy final transcript</button></div>
+<div class="row" style="margin-top:12px"><button id="play" disabled>▶ Play local recording</button><button id="copy">Copy final transcript</button><select id="scoreMode" aria-label="Scoring workspace"><option value="atc">Send to ATC checklist</option><option value="opi">Send to OPI review</option></select><button id="sendToScoring" class="primary">Send transcript to scoring</button></div><p class="hint">Only the finalized transcript is transferred. The main trainer applies its existing text-based practice checklist; it does not assess pronunciation.</p>
 <audio id="audioPlayback" controls style="width:100%;margin-top:10px;display:none"></audio>
 <p class="hint" id="diagnostic">Diagnostic information will appear here.</p>
 </section>
@@ -103,6 +103,7 @@ async function stop(){
 function cleanup(resetState=true){streaming=false;if(streamTimer){clearTimeout(streamTimer);streamTimer=null}if(media){media.getTracks().forEach(t=>t.stop());media=null}if(sink){try{sink.disconnect()}catch(_){}sink=null}if(audioContext){audioContext.close().catch(()=>{});audioContext=null}if(ws&&ws.readyState<2)ws.close();ws=null;$("start").disabled=false;$("stop").disabled=true;if(resetState)setState("Idle")}
 $("save").onclick=()=>{const c=cfg();if(c.worker&&!/^https:\/\//i.test(c.worker)){setStatus("Worker URL must use HTTPS","bad");return}localStorage.setItem("atcvtStreamWorker",c.worker);localStorage.setItem("atcvtStreamToken",c.token);setStatus("Settings saved","ok")};
 $("test").onclick=async()=>{try{const c=cfg();if(!c.worker)throw Error("Enter Worker URL.");const r=await fetch(c.worker+"/health",{headers:authHeaders()});const d=await r.json();if(!r.ok)throw Error(d.error||"Health check failed");await getToken();setStatus("Worker and Deepgram token OK","ok")}catch(e){setStatus(e.message,"bad")}};
+$("sendToScoring").onclick=()=>{const t=renderFinal();if(!t){setState("No final transcript","bad");return}localStorage.setItem("atcvtPendingStreamTranscript",JSON.stringify({text:t,mode:$("scoreMode").value,createdAt:Date.now()}));window.location.href="./"};
 $("start").onclick=start;$("stop").onclick=stop;$("clear").onclick=()=>{finalParts=[];renderFinal();$("partialText").textContent="Live partial results will appear here…"};$("play").onclick=()=>$("audioPlayback").play();$("copy").onclick=async()=>{const t=renderFinal();if(t)await navigator.clipboard.writeText(t)};
 $("worker").value=localStorage.getItem("atcvtStreamWorker")||localStorage.getItem("atcvtTranscriptionEndpoint")||"";$("appToken").value=localStorage.getItem("atcvtStreamToken")||localStorage.getItem("atcvtTranscriptionToken")||"";
 if($("worker").value)setStatus("Saved settings loaded","ok");
