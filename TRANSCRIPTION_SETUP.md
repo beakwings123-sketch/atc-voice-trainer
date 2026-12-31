@@ -1,93 +1,74 @@
-# ATC Voice Trainer — Cloud transcription setup
+# ATC Voice Trainer — cloud transcription setup
 
-This adds phone-side recording plus automatic cloud transcription. The browser never receives the Groq API key. Audio is uploaded only after the learner presses **Stop**.
+This app records audio locally, then uploads it after the learner presses **Stop**. The audio is sent to your Cloudflare Worker and forwarded to Groq for speech-to-text. It does leave the device. The browser never receives the Groq or Deepgram API key.
 
-## 1. Create a free Groq API key
+## 1. Create a Groq API key
 
 1. Sign in at https://console.groq.com/
-2. Create an API key.
-3. Keep it private. Do not paste it into the GitHub repository or the webpage.
+2. Create an API key and keep it private.
+3. Do not paste the key into GitHub, the webpage, or this chat.
 4. Check current speech-to-text models and account limits at https://console.groq.com/docs/speech-to-text and https://console.groq.com/docs/rate-limits.
 
-The Worker uses `whisper-large-v3-turbo` by default. Groq's free-tier limits and availability can change; free use is not guaranteed to be unlimited.
+The Worker defaults to `whisper-large-v3-turbo`. Free-tier quotas and availability can change; free use is not guaranteed to be unlimited.
 
 ## 2. Deploy the Cloudflare Worker
 
-1. Sign in to https://dash.cloudflare.com/
-2. Open **Workers & Pages** → **Create** → **Create Worker**.
-3. Name it, for example, `atc-voice-transcription`.
-4. Open the Worker editor and replace its starter code with the complete contents of `worker.js` from this repository.
-5. Deploy the Worker.
-6. Open **Settings** → **Variables and Secrets** and add these values:
+1. Sign in to https://dash.cloudflare.com/.
+2. Open **Workers & Pages**, select your Worker, and replace its code with the complete current `worker.js` from this repository.
+3. Deploy the Worker.
+4. Under **Settings → Variables and Secrets**, configure:
    - Secret `GROQ_API_KEY`: your Groq API key.
-   - Secret `APP_TOKEN`: create a long random token (recommended).
-   - Text variable `ALLOWED_ORIGIN`: `https://beakwings123-sketch.github.io`
-   - Optional text variable `GROQ_MODEL`: `whisper-large-v3-turbo`
-7. Save and redeploy if prompted.
+   - Secret `APP_TOKEN`: optional shared access token. It is not user authentication and can be extracted from the public webpage's browser storage or network requests.
+   - Text variable `ALLOWED_ORIGIN`: `https://beakwings123-sketch.github.io`.
+   - Optional text variable `GROQ_MODEL`: `whisper-large-v3-turbo`.
+   - Secret `DEEPGRAM_API_KEY`: only if using the separate streaming prototype.
+5. Save and redeploy.
 
-The Cloudflare Workers Free plan currently lists 100,000 requests/day and a 100 MB incoming request-body limit on Free zones. Groq's current published Free Plan Limits table lists 10 requests/minute, 100 requests/day, and 1,800 audio seconds/hour plus 7,200 audio seconds/day for Whisper models; your account Limits page is authoritative and these values may change. The transcription proxy itself rejects audio larger than 24 MB. Check Groq's current limits at https://console.groq.com/docs/rate-limits and Cloudflare's limits at: https://developers.cloudflare.com/workers/platform/limits/
+### Rate limiting
+
+The Worker supports Cloudflare Rate Limiting bindings:
+- `TRANSCRIBE_LIMITER` for `/transcribe`.
+- `DEEPGRAM_LIMITER` for `/deepgram-token`.
+
+Create and attach rate-limiting bindings with these exact names in the Worker configuration. The Worker has a best-effort in-memory fallback if bindings are absent, but isolate-local memory is not a reliable distributed limit. Do not treat that fallback as production protection. Choose thresholds based on your own expected training usage and provider quotas.
+
+The Worker also applies a 120-second client-reported duration limit, 24 MB audio limit and 45-second upstream timeout. The duration header is supplied by the browser and is not tamper-proof; use Cloudflare rate limiting and provider-side quota controls as additional protection.
 
 ## 3. Configure the website
 
-1. Open https://beakwings123-sketch.github.io/atc-voice-trainer/
-2. Click **⚙ Settings** in the header (the same modal works in ATC and OPI modes) and open **06 / CLOUD TRANSCRIPTION**.
-3. Enter your Worker URL, for example `https://atc-voice-transcription.YOUR-SUBDOMAIN.workers.dev`.
-4. Enter the same `APP_TOKEN` value configured in Cloudflare.
-5. Click **Save transcription settings**, then **Test connection**. The test calls `/diagnostic` (falling back to `/health` on older Workers) and checks whether `GROQ_API_KEY` is configured, so a Worker-only health check cannot falsely report success.
+1. Open https://beakwings123-sketch.github.io/atc-voice-trainer/.
+2. Click **⚙ Settings** from either ATC or OPI.
+3. Enter your Worker URL, for example `https://your-worker.your-subdomain.workers.dev`.
+4. Enter the same optional `APP_TOKEN` if configured.
+5. Click **Save transcription settings**, then **Test connection**.
 
-The endpoint and app token are stored in this browser's localStorage. Repeat this setup on another phone/browser.
+The endpoint and APP_TOKEN are stored in the current browser's localStorage. Repeat setup on every device, browser profile and private browsing session. Do not use a sensitive personal credential as APP_TOKEN.
 
-## 4. Test
+## 4. Record and transcribe
 
 1. Start an ATC or OPI recording.
-2. Speak for 5–15 seconds.
-3. Press **Stop**.
-4. The recording is saved locally and uploaded automatically. The transcript is passed to the existing scoring logic.
-5. If the upload or transcription fails, the audio remains available through **Replay recording**; use **Retry transcription** after correcting the configuration or when the service is available again.
+2. Speak clearly. The app stops after 120 seconds or after five seconds without detected speech.
+3. Press **Stop** to finalize and upload the audio.
+4. The returned transcript is passed to the corresponding text-based practice feedback.
+5. If the request fails, the recording can be replayed and retried while the page session remains open.
 
-## Notes and limitations
+The front end applies a 60-second request timeout. It does not automatically retry quota-related 429 responses. Check your Groq account's current usage and rate limits.
 
-- The app records locally with MediaRecorder; it does not use the browser's SpeechRecognition API.
-- Supported browser recording formats depend on the device. The Worker forwards the original audio file to Groq.
-- Android Chrome and iOS Safari require HTTPS and microphone permission.
-- Free API quotas, model names, rate limits and availability can change. A 429 response generally means the account's rate limit or quota was reached.
-- Speech-to-text is not phoneme-level pronunciation scoring. The existing ATC / OPI scoring remains text-based and should not be treated as an official ICAO, PEPEC, EPTA or operator assessment.
-- The Worker checks the request Origin and can require an APP_TOKEN, but a token used by a public browser app is visible to an authorized user in browser storage/network requests. Do not treat it as strong user authentication or expose the Groq key.
+## Privacy and limitations
 
+- Audio is stored temporarily in browser memory for playback, then uploaded to your Worker and forwarded to Groq. It leaves the device.
+- The Worker does not intentionally persist the audio or transcript. Groq is a third-party service; review its current data handling and your organization's requirements before use.
+- Do not upload real examinations, confidential operational information, or student recordings without informing the speaker and obtaining required consent and organizational approval. For minors, follow applicable parent/guardian consent requirements.
+- APP_TOKEN in a public web app is a shared access token, not authentication. Any user of the page can inspect browser storage and requests. Never expose provider API keys.
+- The local silence detector is an RMS threshold, not speech recognition. It may mistake quiet speech for silence or background noise for speech.
+- The app does not provide phoneme-level pronunciation assessment or official ICAO / PEPEC / EPTA scoring.
 
-## Live streaming prototype: Deepgram Nova-3
+## Deepgram streaming prototype
 
-The repository also includes an isolated browser prototype at:
+The separate page is:
 
-`https://beakwings123-sketch.github.io/atc-voice-trainer/streaming-prototype.html`
+https://beakwings123-sketch.github.io/atc-voice-trainer/streaming-prototype.html
 
-It does not replace the existing Groq batch transcription or change ATC / OPI scoring. It streams microphone PCM audio to Deepgram Nova-3 over WebSocket and displays interim and finalized transcript segments.
+It streams microphone PCM to Deepgram Nova-3 over WebSocket and displays interim/final transcript segments. It is a technical prototype, not integrated with the main ATC/OPI scoring pipeline. Configure `DEEPGRAM_API_KEY` only as a Cloudflare Worker Secret. The temporary token is used for the WebSocket handshake; token expiry after a successful handshake does not itself prove that an already-open connection will close. Reconnection and long-session behavior still require real-device testing.
 
-### Additional Cloudflare Worker secret
-
-Keep the existing settings and add:
-
-- Secret: `DEEPGRAM_API_KEY`
-- Create the Deepgram API key with **Member** permissions or higher so it can call the temporary-token grant endpoint.
-- Do not put the Deepgram API key in GitHub or in the browser.
-
-The Worker now exposes `POST /deepgram-token`. It calls Deepgram's `/v1/auth/grant` endpoint and returns a short-lived token (60-second requested TTL). The browser uses that token only for the WebSocket handshake. The active WebSocket may remain connected after the token expires.
-
-### Test procedure
-
-1. Deploy the latest `worker.js` to the existing Cloudflare Worker.
-2. Add the `DEEPGRAM_API_KEY` secret and save / redeploy.
-3. Open the Streaming STT Prototype link from the main trainer's Cloud Transcription section.
-4. Enter the same Worker URL and optional `APP_TOKEN`, save, then choose **Test Worker**.
-5. Test from Android Chrome and iOS Safari separately.
-6. Read the four sample ATC phrases exactly as shown. Compare digits, callsign, runway and frequency with the actual words spoken.
-
-The prototype uses mono PCM 16 kHz, 100 ms audio chunks, interim results, 400 ms endpointing and Nova-3 keyterm hints. Partial results may change; only `is_final` segments are accumulated. The original spoken numbers are not automatically normalized or corrected.
-
-### Current limitations
-
-- This is a first technical prototype, not yet integrated into the main ATC / OPI scoring pipeline.
-- The audio capture uses AudioWorklet where available, with a ScriptProcessor fallback.
-- It has not yet been end-to-end tested on physical Android / iOS devices. Browser support, microphone interruptions, network reconnection and real aviation-number accuracy still require testing.
-- Temporary tokens require a Deepgram API key with sufficient permissions. If token generation returns 403, check the key's role in Deepgram Console.
-- Do not use this prototype for live operational communications. It is for training and technical evaluation only.
+Never use this prototype for live operational communications.
