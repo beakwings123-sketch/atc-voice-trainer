@@ -26,7 +26,7 @@ function json(data, status, origin) {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-App-Token",
+      "Access-Control-Allow-Headers": "Content-Type, X-App-Token, X-Recording-Duration",
       "Vary": "Origin",
       "Cache-Control": "no-store"
     }
@@ -57,7 +57,7 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": allowedOrigin,
           "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, X-App-Token",
+          "Access-Control-Allow-Headers": "Content-Type, X-App-Token, X-Recording-Duration",
           "Access-Control-Max-Age": "86400",
           "Vary": "Origin"
         }
