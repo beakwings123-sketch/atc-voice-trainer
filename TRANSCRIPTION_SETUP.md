@@ -69,6 +69,6 @@ The separate page is:
 
 https://beakwings123-sketch.github.io/atc-voice-trainer/streaming-prototype.html
 
-It streams microphone PCM to Deepgram Nova-3 over WebSocket and displays interim/final transcript segments. It is a technical prototype, not integrated with the main ATC/OPI scoring pipeline. Configure `DEEPGRAM_API_KEY` only as a Cloudflare Worker Secret. The temporary token is used for the WebSocket handshake; token expiry after a successful handshake does not itself prove that an already-open connection will close. Reconnection and long-session behavior still require real-device testing.
+It streams microphone PCM to Deepgram Nova-3 over WebSocket and displays interim/final transcript segments. It is a technical prototype. Its finalized transcript can be handed back to the main ATC checklist or OPI text review; pronunciation is not assessed. Configure `DEEPGRAM_API_KEY` only as a Cloudflare Worker Secret. The temporary token is used for the WebSocket handshake; token expiry after a successful handshake does not itself prove that an already-open connection will close. Reconnection and long-session behavior still require real-device testing.
 
 Never use this prototype for live operational communications.
