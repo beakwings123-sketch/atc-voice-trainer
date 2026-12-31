@@ -1,60 +1,47 @@
 # ATC Voice Trainer
 
-A browser-based aviation radiotelephony practice tool. It plays ATC instructions, captures a pilot readback, displays speech-recognition output, and provides a simple practice score.
+A browser-based aviation radiotelephony and OPI practice tool. It plays ATC instructions or OPI questions, records the learner's response, sends audio to a configured cloud transcription service, and displays a basic text-based practice checklist.
 
 ## Open the app
-
-After GitHub Pages is enabled, the site will be available at:
 
 https://beakwings123-sketch.github.io/atc-voice-trainer/
 
 ## Current features
 
-- Built-in ATC practice scenarios: IFR clearance, taxi, climb/frequency change, weather deviation and go-around.
-- Controller instruction playback using the browser's speech synthesis.
-- Pilot response transcription by uploading the recording to your own Cloudflare Worker, which calls Groq Whisper (no browser speech-recognition vendor required).
-- Optional Deepgram Nova-3 streaming STT prototype (separate page; not wired into the scoring pipeline).
-- Microphone audio recording and playback (where supported).
-- Basic keyword and number matching feedback (not phoneme-level pronunciation scoring).
-- Import custom practice scripts as TXT or DOCX.
-- Responsive layout for desktop and mobile browsers.
-
-## Import format
-
-Use a blank line between exchanges. Each exchange should contain an `ATC:` line and optionally a `PILOT:` example:
-
-```text
-ATC: Shandong Airlines 218, climb to flight level 280. Contact Shanghai Control on 125 decimal 75.
-PILOT: Climb to flight level 280, contact Shanghai Control 125 decimal 75, Shandong Airlines 218.
-
-ATC: Shandong Airlines 218, go around. Fly runway heading and climb to 3,000 feet.
-PILOT: Going around, runway heading, climb to 3,000 feet, Shandong Airlines 218.
-```
+- Built-in ATC practice scenarios and editable exercise library.
+- OPI interview practice with imported question banks and reference answers.
+- Browser speech-synthesis playback.
+- Local microphone recording and playback, followed by cloud transcription through your Cloudflare Worker and Groq.
+- Separate Deepgram Nova-3 streaming prototype (not yet integrated with the main scoring pipeline).
+- Basic phrase and number matching feedback. This is not phoneme-level pronunciation scoring or a complete readback assessment.
+- TXT / DOCX import for ATC and OPI material; PPTX import for OPI topic decks.
+- Responsive desktop and mobile layout.
 
 ## Settings
 
-Click **⚙ Settings** in the header. The **06 / Cloud Transcription** and **07 / Voice Settings** cards live in this modal and are available in both ATC and OPI modes. Save your Worker URL and optional `APP_TOKEN` there.
+Click **⚙ Settings** from either ATC or OPI. The same settings modal is shared by both workspaces. Worker URL and optional APP_TOKEN are stored in the current browser's localStorage; configure each device/browser separately. APP_TOKEN is a shared access token visible to users of the public webpage, not user authentication.
 
-**Test connection** calls `/diagnostic` (with a `/health` fallback for older Workers) and reports whether `GROQ_API_KEY` is configured. A `/health` 200 alone does not prove Groq is ready.
+## Audio, privacy and consent
 
-## Browser and privacy notes
+- Recording is created locally by MediaRecorder. When the learner presses Stop, the audio is uploaded to the configured Cloudflare Worker, which forwards it to Groq for transcription. The audio therefore leaves the device.
+- The Worker does not intentionally persist the audio or transcript, but Groq is a third-party processor. Review the current provider terms, retention and data-processing settings before use.
+- Do not upload real checkride, company assessment, confidential operational, personal or student recordings unless the speaker has been informed and the appropriate consent and organizational approval have been obtained. For minors, obtain the required parent/guardian consent and follow applicable school/company policies.
+- Closing the page or browser before a recording is stopped and uploaded may lose that recording. Replay is available only while the page session retains the audio.
+- The app attempts to stop recordings after 120 seconds or after five seconds with no detected speech. Silence detection is a simple local RMS threshold and may not detect quiet speech reliably.
+- Browser microphone access requires HTTPS and permission.
 
-- Recommended: a recent version of Google Chrome or Microsoft Edge.
-- Microphone access requires HTTPS (GitHub Pages provides HTTPS) and user permission.
-- Speech synthesis voices depend on the browser and operating system.
-- Cloud transcription requires your own Worker and Groq account; free-tier quotas apply. See TRANSCRIPTION_SETUP.md.
-- Documents (.txt/.docx/.pptx) are parsed in the browser by this static app. DOCX/PPTX import loads JSZip/Mammoth from a CDN, so it needs internet on first use.
-- Before you press Stop, audio stays on your device. After Stop it is uploaded to your Cloudflare Worker and then to Groq for transcription; the Worker does not store the audio. Transcripts are returned to the browser and are not saved by the Worker.
-- No training document is intentionally uploaded to this repository by the app.
+## Scoring limitations
 
-## Scoring
+ATC feedback is a basic text checklist: normalized phrase matching and detection of numbers extracted from the controller instruction. Whole-phrase boundaries reduce substring false positives, but the score does not assess word order comprehensively, phonetic realization, pronunciation, prosody, timing, or operational correctness. It is not a reliable measure of communication accuracy and is not an official ICAO, PEPEC, EPTA, airline or regulator assessment.
 
-The ATC score is a weighted keyword/number check (65% key phrases, 35% numbers). It is not a pronunciation, prosody or full phraseology assessment, and it is not an official ICAO/PEPEC/EPTA/operator assessment. The OPI review is text-only.
+OPI feedback is also based on transcript text and cannot reliably score pronunciation, fluency, listening comprehension or multi-turn interaction.
+
+## Worker protection
+
+The Worker enforces origin checks, optional APP_TOKEN checks, upload-size and client-reported duration limits, upstream timeout, and best-effort per-isolate throttling. For production use, configure Cloudflare Rate Limiting bindings named `TRANSCRIBE_LIMITER` and `DEEPGRAM_LIMITER`. The in-memory fallback is not a robust distributed rate limiter. A public browser app cannot keep a shared APP_TOKEN secret from its users.
+
+See [TRANSCRIPTION_SETUP.md](TRANSCRIPTION_SETUP.md) for deployment details and [DEPLOY.md](DEPLOY.md) for the current release checklist.
 
 ## Important
 
-This is an independent practice aid. Its score is a simple keyword/number comparison and is **not** an official ICAO, PEPEC, EPTA, airline or regulator assessment. Always follow approved company procedures and current phraseology standards.
-
-## Enable GitHub Pages
-
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select branch **main** and folder **/(root)**, then save. Wait for GitHub Pages to finish publishing.
+This is an independent training aid. Always follow approved company procedures, current AIP and actual ATC clearances.
