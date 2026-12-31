@@ -90,6 +90,16 @@ r = await call('/transcribe', { method: 'POST', token: 'tok123', headers: { 'Con
 j = await r.json().catch(() => ({}));
 check('oversized Content-Length rejected before parsing (413)', r.status === 413 && /24 MB/.test(j.error || ''), `${r.status} ${j.error}`);
 
+// recording duration guard
+r = await call('/transcribe', { method: 'POST', token: 'tok123', headers: { 'X-Recording-Duration': '121' }, body: form() });
+j = await r.json().catch(() => ({}));
+check('recording duration above 120 seconds is rejected (413)', r.status === 413 && /120-second limit/.test(j.error || ''), `${r.status} ${j.error}`);
+
+// Cloudflare rate-limit binding can reject a request
+r = await call('/transcribe', { method: 'POST', token: 'tok123', body: form(), env: { TRANSCRIBE_LIMITER: { limit: async () => ({ success: false }) } } });
+j = await r.json().catch(() => ({}));
+check('TRANSCRIBE_LIMITER binding rejection returns 429', r.status === 429 && /rate limit/i.test(j.error || ''), `${r.status} ${j.error}`);
+
 // Deepgram token missing secret
 r = await call('/deepgram-token', { method: 'POST', token: 'tok123', env: { DEEPGRAM_API_KEY: '' } });
 j = await r.json().catch(() => ({}));
