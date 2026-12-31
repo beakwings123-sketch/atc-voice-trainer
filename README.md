@@ -12,7 +12,7 @@ https://beakwings123-sketch.github.io/atc-voice-trainer/
 - OPI interview practice with imported question banks and reference answers.
 - Browser speech-synthesis playback.
 - Local microphone recording and playback, followed by cloud transcription through your Cloudflare Worker and Groq.
-- Separate Deepgram Nova-3 streaming prototype (not yet integrated with the main scoring pipeline).
+- Separate Deepgram Nova-3 streaming page; finalized text can be sent back to the main ATC checklist or OPI text review.
 - Basic phrase and number matching feedback. This is not phoneme-level pronunciation scoring or a complete readback assessment.
 - TXT / DOCX import for ATC and OPI material; PPTX import for OPI topic decks.
 - Responsive desktop and mobile layout.
