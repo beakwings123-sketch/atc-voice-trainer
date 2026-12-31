@@ -28,7 +28,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
  <div class="progress"><i id="progressBar"></i></div><div class="between"><span id="counter">1 / 5</span><span id="phase">Ready to respond</span></div>
  <div class="response"><div class="topline"><h3>02 / YOUR PILOT READBACK</h3><span class="recording" id="recording"><i class="dot"></i> RECORDING</span></div><div class="responsebox empty" id="transcript">Your recognized speech will appear here…</div>
  <div class="microw"><button class="primary" id="micBtn">🎙 Start speaking</button><button id="stopBtn" disabled>Stop</button><button id="replayBtn" disabled>▶ Replay recording</button><button id="clearBtn" class="quiet">Clear</button></div>
- <div class="hint" id="micHint">Your answer is recorded on this device and can be replayed. Automatic transcription is temporarily disabled.</div><p class="hint"><a href="./speech-recognition-test.html" style="color:var(--cyan);font-weight:700">↗ Test browser speech recognition (experimental)</a></p></div>
+ <div class="hint" id="micHint">Browser speech recognition creates the transcript while your answer is recorded locally for replay. The browser may use its own remote recognition service; this app does not upload your audio to its own server.</div><p class="hint"><a href="./speech-recognition-test.html" style="color:var(--cyan);font-weight:700">↗ Test browser speech recognition (experimental)</a></p></div>
 </main>
 <aside class="side">
  <section class="card"><div class="topline"><h3>03 / PERFORMANCE</h3><span class="pill">PRACTICE ONLY</span></div><div class="score"><div class="ring" id="ring"><strong id="scoreNum">—</strong></div><div class="scoretext"><b id="scoreLabel">Awaiting response</b><span id="scoreSub">Complete a readback to see feedback</span></div></div><div class="metrics"><div class="metric"><span>Phrase checklist</span><b id="coverage">—</b></div><div class="metric"><span>Number detection</span><b id="numbers">—</b></div></div><p class="feedback" id="feedback">Feedback is a text-based checklist, not a pronunciation or operational accuracy assessment.</p></section>
@@ -63,7 +63,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 <div class="row" style="margin-top:10px"><button class="primary" id="opiApply">Apply changes</button><button id="opiAdd">＋ Add question</button><button id="opiSave">Save in this browser</button><button id="opiExport">Export TXT</button></div>
 <div class="field"><label for="opiImport">Import question bank (.txt / .docx)</label><input id="opiImport" type="file" accept=".txt,.docx,.pptx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div>
 <p class="hint">You can import TXT / DOCX question banks, or a PPTX topic deck. For PPTX, the trainer extracts slides containing one clear question and a corresponding answer. Imported questions are saved in this browser and become available to Random.</p>
-<p class="hint">Import format: QUESTION: … / ANSWER: … / optional KEY IDEAS: …; separate question blocks with a blank line. Whisper creates a transcript for the existing practice scoring system; it does not replace the scoring rules or provide phoneme-level pronunciation scoring. Replay your recording to review pronunciation. This is not an official ICAO OPI assessment.</p>
+<p class="hint">Import format: QUESTION: … / ANSWER: … / optional KEY IDEAS: …; separate question blocks with a blank line. Browser speech recognition supplies text for the existing practice scoring system; it does not replace the scoring rules or provide phoneme-level pronunciation scoring. Replay your recording to review pronunciation. This is not an official ICAO OPI assessment.</p>
 </section>
 
 
@@ -73,7 +73,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="modal-card">
   <div class="modal-head"><h3 id="settingsTitle">Settings · Transcription &amp; Voice</h3><button class="modal-close" id="settingsClose" type="button" aria-label="Close settings">×</button></div>
-<section class="card"><h3>07 / VOICE SETTINGS</h3><div class="field"><label for="speechMode">Radiotelephony pronunciation</label><select id="speechMode"><option value="icao">ICAO pronunciation mode</option><option value="normal">Normal English TTS</option></select></div><div class="field"><label for="voiceSelect">OPI / general playback voice · English (Hong Kong) preferred</label><select id="voiceSelect"><option value="">Default system voice</option></select></div><div class="field"><label for="rate">Playback speed · <span id="rateValue">0.90×</span></label><input id="rate" type="range" min=".65" max="1.15" value=".9" step=".05" style="width:100%;accent-color:var(--cyan)"></div><p class="hint">OPI and reference playback prefer English (Hong Kong). LIVE EXERCISE uses a separate controller profile: it prefers an available mature-sounding English male voice, with a slightly lower pitch and measured cadence. If Android exposes only one voice, that voice must be used. Choose a voice manually to override the automatic selection.</p></section>
+<section class="card"><h3>07 / VOICE SETTINGS</h3><div class="field"><label for="speechMode">Radiotelephony pronunciation</label><select id="speechMode"><option value="icao">ICAO pronunciation mode</option><option value="normal">Normal English TTS</option></select></div><div class="field"><label for="voiceSelect">OPI / general playback voice · English (Hong Kong) preferred</label><select id="voiceSelect"><option value="">Default system voice</option></select></div><div class="field"><label for="rate">Playback speed · <span id="rateValue">0.90×</span></label><input id="rate" type="range" min=".65" max="1.15" value=".9" step=".05" style="width:100%;accent-color:var(--cyan)"></div><div class="field"><label for="recognitionLanguage">Speech recognition language</label><select id="recognitionLanguage"><option value="en-US" selected>English (United States)</option><option value="en-GB">English (United Kingdom)</option><option value="en-AU">English (Australia)</option><option value="en-IN">English (India)</option></select></div><p class="hint">Recognition is provided by the browser. Depending on browser and device, speech may be processed by the browser vendor’s online service. There is no app-operated transcription server or API key.</p><p class="hint">OPI and reference playback prefer English (Hong Kong). LIVE EXERCISE uses a separate controller profile: it prefers an available mature-sounding English male voice, with a slightly lower pitch and measured cadence. If Android exposes only one voice, that voice must be used. Choose a voice manually to override the automatic selection.</p></section>
  </div>
 </div>
 
@@ -130,6 +130,7 @@ defaults.push(
 );
 let exercises=[...defaults],idx=0,turnIdx=0,slow=false,recognition=null,recorder=null,chunks=[],recordedUrl=null,stream=null,recognized="",recognitionErrorText="",custom=false;
 let opiQuestions=[],opiIdx=0,opiMode=false;
+let speechRecognitionInstance=null,speechRecognitionRunning=false,speechRecognitionDone=null,resolveSpeechRecognitionDone=null,speechFinalText="",speechInterimText="",speechRecognitionError="",speechStopRequested=false;
 const $=id=>document.getElementById(id);
 
 const trainingDB={
@@ -251,43 +252,158 @@ function showTranscript(t){recognized=t;if(opiMode){$("opiTranscript").value=t||
 let recordingMode="atc",lastRecordingBlob=null,lastRecordingMode="atc",transcriptionBusy=false,transcriptionSeq=0,activeTranscriptionAbort=null,recordingStartedAt=0,recordingDurationSeconds=0,recordingWatchdog=null,audioAnalyser=null,audioMonitorContext=null,speechDetected=false;
 function showTranscriptForMode(t,mode){opiMode=mode==="opi";showTranscript(t)}
 $("transcript").addEventListener("input",()=>{recognized=$("transcript").value;$("transcript").classList.toggle("empty",!recognized.trim());score();assessDynamic()});$("opiTranscript").addEventListener("input",()=>{recognized=$("opiTranscript").value;$("opiTranscript").classList.toggle("empty",!recognized.trim());scoreOPI()});
-function transcriptStatus(message,mode){const target=mode==="opi"?"opiTranscript":"transcript";$(target).value=message;$(target).classList.add("empty")}
+function transcriptStatus(message,mode){const target=mode==="opi"?"opiTranscript":"transcript";const el=$(target);if(el.tagName==="TEXTAREA")el.value=message;else el.textContent=message;el.classList.add("empty")}
 function cancelTranscription(){transcriptionSeq++;transcriptionBusy=false}
-async function runTranscription(blob,mode){if(!blob||!blob.size){transcriptStatus("No recording was captured. Please record again.",mode);return}transcriptStatus("Recording saved on this device. Automatic transcription is temporarily disabled; use Replay recording to review it.",mode);if(mode==="atc")$("phase").textContent="Recording saved — transcription not enabled"}
-
+function renderLiveSpeechText(mode){
+ const text=[speechFinalText,speechInterimText].filter(Boolean).join(" ").trim();
+ const el=$(mode==="opi"?"opiTranscript":"transcript");
+ if(el.tagName==="TEXTAREA")el.value=text||"Listening for your answer…";
+ else el.textContent=text||"Listening for your answer…";
+ el.classList.toggle("empty",!text);
+}
+function speechErrorDescription(code){
+ return ({"not-allowed":"Microphone or speech-recognition permission was denied.","service-not-allowed":"The browser speech-recognition service is unavailable or blocked.","network":"The browser speech service reported a network error; an internet connection may be required.","no-speech":"The browser did not detect speech.","audio-capture":"The browser could not capture microphone audio.","language-not-supported":"The selected recognition language is not supported.","aborted":"Recognition was stopped by the browser."})[code]||("Speech recognition error: "+code);
+}
+function startBrowserSpeechRecognition(mode){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){speechRecognitionError="not-supported";return false}
+ speechFinalText="";speechInterimText="";speechRecognitionError="";speechStopRequested=false;speechRecognitionRunning=false;
+ speechRecognitionDone=new Promise(resolve=>{resolveSpeechRecognitionDone=resolve});
+ try{
+  const sr=new SR();speechRecognitionInstance=sr;
+  sr.lang=$("recognitionLanguage")?$("recognitionLanguage").value:"en-US";
+  sr.continuous=true;sr.interimResults=true;sr.maxAlternatives=1;
+  sr.onstart=()=>{speechRecognitionRunning=true;const hint=$("micHint");if(mode==="atc"&&hint)hint.textContent="Listening and recording. Browser speech recognition is active; use Stop to finalize your transcript.";};
+  sr.onresult=e=>{
+   const finals=[],partials=[];
+   for(let i=0;i<e.results.length;i++){
+    const result=e.results[i],value=result[0]&&result[0].transcript?result[0].transcript.trim():"";
+    if(!value)continue;
+    if(result.isFinal)finals.push(value);else partials.push(value);
+   }
+   speechFinalText=finals.join(" ").replace(/\s+/g," ").trim();
+   speechInterimText=partials.join(" ").replace(/\s+/g," ").trim();
+   if(speechFinalText||speechInterimText)speechDetected=true;
+   renderLiveSpeechText(mode);
+  };
+  sr.onerror=e=>{speechRecognitionError=e.error||"unknown";if(mode==="atc"&&$("micHint"))$("micHint").textContent=speechErrorDescription(speechRecognitionError)+" Your audio recording will still be kept for replay.";};
+  sr.onend=()=>{speechRecognitionRunning=false;if(resolveSpeechRecognitionDone){resolveSpeechRecognitionDone();resolveSpeechRecognitionDone=null;}};
+  sr.start();
+  return true;
+ }catch(e){
+  speechRecognitionError=(e&&e.name?e.name+": ":"")+(e&&e.message?e.message:"Could not start browser speech recognition");
+  speechRecognitionInstance=null;speechRecognitionRunning=false;
+  if(resolveSpeechRecognitionDone){resolveSpeechRecognitionDone();resolveSpeechRecognitionDone=null;}
+  return false;
+ }
+}
+function requestSpeechRecognitionStop(){
+ speechStopRequested=true;
+ const sr=speechRecognitionInstance;
+ if(!sr){if(resolveSpeechRecognitionDone){resolveSpeechRecognitionDone();resolveSpeechRecognitionDone=null;}return}
+ try{sr.stop()}catch(e){try{sr.abort()}catch(_){}if(resolveSpeechRecognitionDone){resolveSpeechRecognitionDone();resolveSpeechRecognitionDone=null;}}
+}
+async function waitForSpeechRecognitionEnd(){
+ if(!speechRecognitionInstance||!speechRecognitionDone)return;
+ let timeoutId;
+ await Promise.race([speechRecognitionDone,new Promise(resolve=>{timeoutId=setTimeout(resolve,5000)})]);
+ if(timeoutId)clearTimeout(timeoutId);
+ if(speechRecognitionRunning&&speechRecognitionInstance){try{speechRecognitionInstance.abort()}catch(_){}}
+ speechRecognitionRunning=false;
+}
+async function runTranscription(blob,mode){
+ if(!blob||!blob.size){transcriptStatus("No recording was captured. Please record again.",mode);return}
+ await waitForSpeechRecognitionEnd();
+ const final=speechFinalText.trim(),partial=speechInterimText.trim(),text=final||partial;
+ if(text){
+  showTranscriptForMode(text,mode);
+  if(final){
+   if(mode==="atc")$("phase").textContent="Transcript ready — review your readback";
+   if(mode==="atc"&&$("micHint"))$("micHint").textContent="Transcription complete. Check callsigns, numbers, levels, headings, frequencies and runway designators against your recording.";
+  }else{
+   transcriptStatus(text+"\n\n[Only a partial browser transcript was returned. Please review it against the recording.]",mode);
+   if(mode==="atc")$("phase").textContent="Partial transcript — review required";
+  }
+ }else{
+  const reason=speechRecognitionError&&speechRecognitionError!=="no-speech"?(" "+speechErrorDescription(speechRecognitionError)):"";
+  transcriptStatus("Recording saved on this device, but the browser returned no transcript."+reason+" Replay the recording or enter/paste a transcript manually, then use the existing scoring review.",mode);
+  if(mode==="atc")$("phase").textContent="Recording saved — no transcript returned";
+ }
+ speechRecognitionInstance=null;speechRecognitionRunning=false;speechRecognitionDone=null;resolveSpeechRecognitionDone=null;
+}
 async function startRecognition(){
  if(recorder&&recorder.state!=="inactive"){toast("A recording session is already active.");return}
  cancelTranscription();
- const target=opiMode?"opiTranscript":"transcript";recordingMode=opiMode?"opi":"atc";recognized="";lastRecordingBlob=null;
+ const target=opiMode?"opiTranscript":"transcript";
+ recordingMode=opiMode?"opi":"atc";recognized="";lastRecordingBlob=null;
  const retry=recordingMode==="opi"?$("opiRetryTranscribeBtn"):$("retryTranscribeBtn");if(retry)retry.disabled=true;
+ speechFinalText="";speechInterimText="";speechRecognitionError="";speechDetected=false;
+ const speechAvailable=startBrowserSpeechRecognition(recordingMode);
+ if(recordingMode==="atc"&&$("micHint"))$("micHint").textContent=speechAvailable?"Starting browser speech recognition and local audio recording…":"Browser speech recognition is unavailable here. Audio recording will still be saved for replay; you can enter a transcript manually.";
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires HTTPS and a supported browser.");
   if(!window.MediaRecorder)throw new Error("Audio recording is not supported in this browser.");
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});chunks=[];recordingStartedAt=Date.now();recordingDurationSeconds=0;speechDetected=false;try{audioMonitorContext=new (window.AudioContext||window.webkitAudioContext)();const src=audioMonitorContext.createMediaStreamSource(stream);audioAnalyser=audioMonitorContext.createAnalyser();audioAnalyser.fftSize=1024;src.connect(audioAnalyser);const samples=new Uint8Array(audioAnalyser.fftSize);recordingWatchdog=setInterval(()=>{if(!recorder||recorder.state==="inactive")return;recordingDurationSeconds=(Date.now()-recordingStartedAt)/1000;audioAnalyser.getByteTimeDomainData(samples);let sum=0;for(const v of samples){const x=(v-128)/128;sum+=x*x}const rms=Math.sqrt(sum/samples.length);if(rms>0.012)speechDetected=true;if(recordingDurationSeconds>=120){transcriptStatus("Maximum recording length (120 seconds) reached. Stopping and saving audio.",recordingMode);stopRecording()}else if(recordingDurationSeconds>=5&&!speechDetected){transcriptStatus("No speech detected. Recording stopped without uploading; check the microphone and try again.",recordingMode);stopRecording()}},500)}catch(e){audioMonitorContext=null;audioAnalyser=null;speechDetected=true}
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  chunks=[];recordingStartedAt=Date.now();recordingDurationSeconds=0;speechDetected=false;
+  try{
+   audioMonitorContext=new (window.AudioContext||window.webkitAudioContext)();
+   const src=audioMonitorContext.createMediaStreamSource(stream);audioAnalyser=audioMonitorContext.createAnalyser();audioAnalyser.fftSize=1024;src.connect(audioAnalyser);
+   const samples=new Uint8Array(audioAnalyser.fftSize);
+   recordingWatchdog=setInterval(()=>{
+    if(!recorder||recorder.state==="inactive")return;
+    recordingDurationSeconds=(Date.now()-recordingStartedAt)/1000;audioAnalyser.getByteTimeDomainData(samples);
+    let sum=0;for(const v of samples){const x=(v-128)/128;sum+=x*x}
+    const rms=Math.sqrt(sum/samples.length);if(rms>0.012)speechDetected=true;
+    if(recordingDurationSeconds>=120){transcriptStatus("Maximum recording length (120 seconds) reached. Finalizing recording and transcript.",recordingMode);stopRecording()}
+    else if(recordingDurationSeconds>=5&&!speechDetected&&!speechFinalText&&!speechInterimText){transcriptStatus("No speech detected. Recording stopped; check the microphone and try again.",recordingMode);stopRecording()}
+   },500);
+  }catch(e){audioMonitorContext=null;audioAnalyser=null;speechDetected=true}
   const candidates=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"],mimeType=candidates.find(t=>window.MediaRecorder.isTypeSupported?.(t));
   recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const sessionMode=recordingMode;
   recorder.onstop=async()=>{
    const type=recorder.mimeType||chunks.find(x=>x.type)?.type||"application/octet-stream";
-   if(recordingWatchdog){clearInterval(recordingWatchdog);recordingWatchdog=null}if(audioMonitorContext){audioMonitorContext.close().catch(()=>{});audioMonitorContext=null;audioAnalyser=null}
+   if(recordingWatchdog){clearInterval(recordingWatchdog);recordingWatchdog=null}
+   if(audioMonitorContext){audioMonitorContext.close().catch(()=>{});audioMonitorContext=null;audioAnalyser=null}
    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-   if(chunks.length&&speechDetected){const blob=new Blob(chunks,{type});lastRecordingBlob=blob;lastRecordingMode=sessionMode;if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);
-    $("replayBtn").disabled=false;$("opiReplayBtn").disabled=false;$("retryTranscribeBtn").disabled=false;$("opiRetryTranscribeBtn").disabled=false;await runTranscription(blob,sessionMode)
-   }else transcriptStatus("No speech was detected or no audio data was captured. Nothing was uploaded; please record again.",sessionMode);
+   if(chunks.length&&(speechDetected||speechFinalText||speechInterimText)){
+    const blob=new Blob(chunks,{type});lastRecordingBlob=blob;lastRecordingMode=sessionMode;
+    if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);
+    $("replayBtn").disabled=false;$("opiReplayBtn").disabled=false;
+    $("retryTranscribeBtn").disabled=false;$("opiRetryTranscribeBtn").disabled=false;
+    await runTranscription(blob,sessionMode);
+   }else{
+    transcriptStatus("No speech was detected or no audio data was captured. Check the microphone and try again.",sessionMode);
+    requestSpeechRecognitionStop();
+   }
    chunks=[];
   };
   recorder.start(500);
   if(recordingMode==="opi"){$("opiMicBtn").disabled=true;$("opiStopBtn").disabled=false}
-  else{$("micBtn").disabled=true;$("stopBtn").disabled=false;$("recording").classList.add("on");$("phase").textContent="Recording locally — press Stop to upload"}
-  $(target).textContent="Recording on this device… press Stop when finished.";$(target).classList.remove("empty");
- }catch(e){if(recorder&&recorder.state!=="inactive")try{recorder.stop()}catch(_){}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}recorder=null;toast("Could not start recording: "+e.message)}
+  else{$("micBtn").disabled=true;$("stopBtn").disabled=false;$("recording").classList.add("on");$("phase").textContent="Recording locally — listening for your answer"}
+  if(!speechAvailable&&recordingMode==="opi")transcriptStatus("Recording answer… speech recognition is unavailable in this browser. You can enter a transcript manually after recording.",recordingMode);
+  else renderLiveSpeechText(recordingMode);
+ }catch(e){
+  requestSpeechRecognitionStop();
+  if(recorder&&recorder.state!=="inactive")try{recorder.stop()}catch(_){}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  if(recordingWatchdog){clearInterval(recordingWatchdog);recordingWatchdog=null}
+  recorder=null;
+  $("micBtn").disabled=false;$("stopBtn").disabled=true;$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true;
+  $("recording").classList.remove("on");
+  toast("Could not start recording: "+e.message);
+  transcriptStatus("Could not start recording: "+e.message,recordingMode);
+ }
 }
 function stopRecording(){
- const mode=recordingMode;if(recorder&&recorder.state!=="inactive"){
+ const mode=recordingMode;
+ if(recorder&&recorder.state!=="inactive"){
   if(mode==="opi"){$("opiMicBtn").disabled=false;$("opiStopBtn").disabled=true}
-  else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Saving recording…"}
-  transcriptStatus("Recording saved on this device.",mode);try{recorder.stop()}catch(e){transcriptStatus("Could not finish recording: "+e.message,mode)}
+  else{$("micBtn").disabled=false;$("stopBtn").disabled=true;$("recording").classList.remove("on");$("phase").textContent="Finalizing recording and transcript…"}
+  transcriptStatus("Finalizing your recording and browser transcript…",mode);
+  requestSpeechRecognitionStop();
+  try{recorder.stop()}catch(e){transcriptStatus("Could not finish recording: "+e.message,mode)}
  }else toast("There is no active recording.")
 }
 function switchWorkspace(mode){if(recorder&&recorder.state!=="inactive"&&mode!==recordingMode){toast("Stop the current recording first.");return}const opi=mode==="opi";$("atcWorkspace").classList.toggle("hidden",opi);$("opiWorkspace").classList.toggle("hidden",!opi);$("tabAtc").classList.toggle("active",!opi);$("tabOpi").classList.toggle("active",opi);if(opi)opiRender();}
