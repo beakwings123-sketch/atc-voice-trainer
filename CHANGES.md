@@ -1,26 +1,34 @@
-# Unreleased fixes
+# Unreleased — reliability and security update
 
-## Fixed
+## Changed
 
-- **Settings are reachable from both modes.** The 06 Cloud Transcription and 07 Voice Settings cards moved into a header modal (⚙ Settings), so ATC users no longer have to switch to OPI and scroll to configure transcription or change the playback voice.
-- **Test connection actually checks Groq configuration.** It calls `/diagnostic` (with a `/health` fallback for older Workers) and reports a missing `GROQ_API_KEY` instead of only proving that the Worker is up. Non-JSON error pages now show the HTTP status instead of a JSON parse error.
-- **Worker diagnostics and CORS.**
-  - New `GET /diagnostic` returns `groq_configured`, `model`, `app_token_required`, and `deepgram_configured` without leaking secrets.
-  - A disallowed Origin now returns JSON with the request origin echoed in `Access-Control-Allow-Origin`, so the browser can show `Origin not allowed` instead of a bare `Failed to fetch`.
-  - An oversized `Content-Length` is rejected (413) before `request.formData()` parses the body.
-- **Transcription requests are cancellable and bounded.** Each run gets an `AbortController` and a 60-second timeout; stale responses no longer overwrite newer UI. Clearing during an upload cancels it and resets the phase/retry state. Switching tabs while recording is blocked, and hiding the tab stops the microphone.
-- **Scoring number handling.** Number extraction understands comma groups (`9,000`) and whole-number boundaries, so `36` no longer matches inside `360`.
-- **Streaming prototype feedback loop.** Microphone audio now feeds a zero-gain `AudioContext` sink instead of being connected directly to the speakers, reducing howling/echo while keeping the graph alive.
-- **Docs.** README and TRANSCRIPTION_SETUP.md reflect the modal settings, `/diagnostic` test, and the fact that audio is uploaded to Groq after Stop.
+- Removed `Standard_Callout_Trainer.html` from the repository. The Worker contains no standard-callout-specific API routes.
+- Kept the ATC and OPI workspaces and moved shared transcription settings into the header settings modal, accessible from either workspace.
+- Added a visible transcription configuration status in the ATC response area.
+- Clarified that recordings are local only until Stop; after Stop, audio is uploaded to the Cloudflare Worker and forwarded to Groq.
+- Added an explicit APP_TOKEN warning: it is a shared browser-visible token, not user authentication.
+- Added a 120-second browser recording limit, simple local RMS silence guard, and a before-unload warning while recording.
+- Added a 120-second client-reported duration guard, 24 MB audio limit and 45-second upstream Groq timeout in the Worker.
+- Added optional Cloudflare Rate Limiting bindings: `TRANSCRIBE_LIMITER` and `DEEPGRAM_LIMITER`. The in-memory fallback is best-effort only and is not a production-grade distributed limiter.
+- Added bounded retry with exponential backoff for network failures and 502/503/504 responses. HTTP 429 is not automatically retried and now gives quota guidance.
+- Changed ATC scoring labels to describe a text checklist rather than communication accuracy. Phrase checks now use whole-phrase boundaries; number checks already use numeric boundaries.
+- Fixed streaming audio output to pass through a zero-gain sink rather than audible speaker output.
+- Added a 10-minute streaming session cap and up to three reconnect attempts. Audio missed during a disconnect cannot be recovered.
+- Added a handoff button in the streaming page to send the finalized transcript back to the main ATC checklist or OPI text review.
+- Updated README, transcription setup and deployment documentation.
 
-## Verified
+## Verification performed
 
-- `node worker.test.mjs` → 15/15 (health, diagnostic, missing Groq key, APP_TOKEN, wrong origin, happy path, Groq 429/401, non-JSON upstream, oversized Content-Length, Deepgram secret, preflight).
-- Browser smoke tests: modal opens/closes from ATC and OPI; Test connection shows HTTP 502 for a non-JSON error and a clear missing-Groq message; 401 then retry succeeds; clearing during an in-flight upload leaves the transcript cleared; switching tabs while recording is blocked; `360` no longer credits `36`.
+- JavaScript syntax checks passed for `index.html`, `streaming-prototype.html`, and `worker.js`.
+- Confirmed the standard callout trainer file is absent from the repository tree.
+- Confirmed the Worker has no callout-specific routes.
+- Confirmed the streaming-to-main-app transcript handoff key is present in both pages.
 
-## Not changed / notes
+These are static checks. The Worker test suite and live browser/device tests have not been executed as part of this update. Android Chrome, iOS Safari and desktop browser testing remain required.
 
-- Cloudflare Worker deployment remains manual (there is no `wrangler.toml`/CI in the repo). Redeploy after changing `worker.js`.
-- No `LICENSE` file was added; choose a license before redistributing or accepting contributions.
-- `Standard_Callout_Trainer.html` remains unlinked from the main site/README; it appears to be a separate/legacy tool.
-- The streaming prototype still uses 60-second Deepgram tokens without automatic renewal/reconnect, and is not integrated into scoring.
+## Operational notes
+
+- Cloudflare Worker deployment is separate from GitHub Pages. Redeploy `worker.js` manually in Cloudflare after pulling the repository update.
+- Configure Cloudflare Rate Limiting bindings for production protection; the in-memory fallback is not sufficient.
+- Never put Groq or Deepgram provider keys in GitHub, browser storage or this chat. Provider keys belong in Cloudflare Worker Secrets.
+- Obtain appropriate informed consent before uploading student, minor, assessment or confidential recordings.
