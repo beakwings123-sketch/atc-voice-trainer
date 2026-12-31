@@ -83,11 +83,11 @@ function start(){
    render();$("diagnostics").textContent="Elapsed: "+((Date.now()-startedAt)/1000).toFixed(1)+" s · Final chars: "+finalText.length+" · Partial chars: "+partialText.length;
   };
   recognition.onerror=e=>{setStatus(errorMessage(e.error),e.error==="no-speech"?"warn":"bad");$("diagnostics").textContent="Error code: "+e.error+(e.message?" · "+e.message:"");};
-  recognition.onend=()=>{if(!ended){finish("browser ended recognition");if(finalText)setStatus("Recognition ended. Review the final transcript below.","good");else setStatus("Recognition ended without a final transcript. See diagnostics and try again.","warn")}};
+  recognition.onend=()=>{finish(ended?"user stopped":"browser ended recognition");if(finalText)setStatus("Recognition ended. Review the final transcript below.","good");else setStatus("Recognition ended without a final transcript. See diagnostics and try again.","warn")};
   recognition.start();
  }catch(e){finish("start exception");setStatus("Could not start: "+e.message,"bad")}
 }
-function stop(){if(!recognition||!running)return;ended=true;setStatus("Stopping and asking the browser to finalize…","warn");try{recognition.stop()}catch(e){finish("stop exception");setStatus("Stop failed: "+e.message,"bad")};setTimeout(()=>{if(running){finish("stop timeout");setStatus("The browser did not finish recognition within 8 seconds. Any text already received is preserved.","warn")}},8000)}
+function stop(){if(!recognition||!running)return;ended=true;setStatus("Stopping and asking the browser to finalize…","warn");try{recognition.stop()}catch(e){finish("stop exception");setStatus("Stop failed: "+e.message,"bad")};setTimeout(()=>{if(running){try{recognition.abort()}catch(e){}finish("stop timeout");setStatus("The browser did not finish recognition within 8 seconds. Any text already received is preserved.","warn")}},8000)}
 $("start").addEventListener("click",start);$("stop").addEventListener("click",stop);
 $("clear").addEventListener("click",()=>{if(running)stop();finalText="";partialText="";render();$("diagnostics").textContent="Result cleared."});
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(finalText);setStatus("Final transcript copied.","good")}catch(e){setStatus("Clipboard unavailable. Select and copy the text manually.","warn")}});
