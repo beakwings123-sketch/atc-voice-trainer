@@ -31,9 +31,9 @@ textarea{width:100%;min-height:150px;resize:vertical;background:#0c141c;color:va
 <div class="panel">
 <h2>2. Recognition</h2>
 <div id="status" class="status">Ready.</div>
-<div class="controls"><button class="primary" id="start">Start recognition</button><button id="stop" disabled>Stop and finalize</button><button id="clear">Clear result</button><button id="copy">Copy final text</button></div>
+<div class="controls"><button class="primary" id="start">Start recognition</button><button id="micTest">Test microphone permission</button><button id="stop" disabled>Stop and finalize</button><button id="clear">Clear result</button><button id="copy">Copy final text</button></div>
 <div class="field"><label>Live transcript</label><div id="transcript" class="result" aria-live="polite">Your recognized words will appear here…</div></div>
-<div class="small" id="diagnostics">No session started.</div>
+<div class="small" id="diagnostics">No session started.</div><div class="small" id="eventLog" style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere">Diagnostic events will appear here.</div>
 </div>
 <div class="panel">
 <h2>3. Test notes</h2>
@@ -54,24 +54,28 @@ textarea{width:100%;min-height:150px;resize:vertical;background:#0c141c;color:va
 (()=>{
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let recognition=null,running=false,finalText="",partialText="",startedAt=0,ended=false;
+let recognition=null,running=false,finalText="",partialText="",startedAt=0,ended=false,startWatchdog=null;
+function logEvent(msg){const el=$("eventLog");const stamp=new Date().toLocaleTimeString();el.textContent=(el.textContent==="Diagnostic events will appear here."?"":el.textContent+"\n")+stamp+" · "+msg;}
 function setStatus(msg,type=""){const el=$("status");el.textContent=msg;el.className="status "+type}
 function render(){ $("transcript").innerHTML="";const f=document.createElement("span");f.className="final";f.textContent=finalText;const p=document.createElement("span");p.className="partial";p.textContent=partialText?((finalText?" ":"")+partialText):"";$("transcript").append(f,p); }
 function errorMessage(code){return ({ "no-speech":"No speech was detected. Check microphone input and speak after recognition starts.","audio-capture":"The browser could not capture microphone audio. Check permissions or another app using the microphone.","not-allowed":"Microphone / speech recognition permission was denied. Check browser site permissions.","service-not-allowed":"The browser's speech service is unavailable or blocked.","network":"The browser speech service reported a network error. This may require an internet connection.","language-not-supported":"This recognition language is not supported by the browser.","aborted":"Recognition was aborted.","bad-grammar":"The browser rejected the recognition grammar."})[code]||("Recognition error: "+code)}
 function finish(reason){running=false;$("start").disabled=false;$("stop").disabled=true;const elapsed=startedAt?((Date.now()-startedAt)/1000).toFixed(1):"0";$("diagnostics").textContent="Elapsed: "+elapsed+" s · Final characters: "+finalText.length+" · Partial characters: "+partialText.length+(reason?" · End: "+reason:"");}
 function start(){
- if(!SR){setStatus("SpeechRecognition API is not available in this browser. This test cannot run here.","bad");return}
- if(running)return;
+ logEvent("Start button handler fired.");
+ setStatus("Start button tapped. Checking speech recognition API…","warn");
+ $("diagnostics").textContent="Secure context: "+window.isSecureContext+" · Page visible: "+(document.visibilityState==="visible")+" · API: "+(SR?"available":"not available")+" · UA: "+navigator.userAgent;
+ if(!SR){setStatus("SpeechRecognition API is not available in this browser. The button works, but this browser does not expose the required API.","bad");logEvent("SpeechRecognition API unavailable.");return}
+ if(running){logEvent("Ignored start: recognition already running.");return}
  finalText="";partialText="";render();ended=false;startedAt=Date.now();
  try{
-  recognition=new SR();recognition.lang=$("language").value;recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
+  recognition=new SR();logEvent("Recognition object constructed.");recognition.lang=$("language").value;recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
   if($("localOnly").checked){
    if(!("processLocally" in recognition)){setStatus("On-device-only recognition is not supported by this browser. Uncheck the option to test its normal browser recognition service.","bad");return}
    recognition.processLocally=true;
   }
-  recognition.onstart=()=>{running=true;setStatus($("localOnly").checked?"Recognition started (on-device mode requested).":"Recognition started. Speak your aviation readback now.","good");$("start").disabled=true;$("stop").disabled=false};
-  recognition.onaudiostart=()=>setStatus("Microphone audio capture started…","good");
-  recognition.onspeechstart=()=>setStatus("Speech detected…","good");
+  recognition.onstart=()=>{clearTimeout(startWatchdog);logEvent("onstart fired.");running=true;setStatus($("localOnly").checked?"Recognition started (on-device mode requested).":"Recognition started. Speak your aviation readback now.","good");$("start").disabled=true;$("stop").disabled=false};
+  recognition.onaudiostart=()=>{logEvent("onaudiostart fired.");setStatus("Microphone audio capture started…","good")};
+  recognition.onspeechstart=()=>{logEvent("onspeechstart fired.");setStatus("Speech detected…","good")};
   recognition.onspeechend=()=>setStatus("Speech ended; waiting for recognition results…","warn");
   recognition.onresult=e=>{
    partialText="";
@@ -82,15 +86,19 @@ function start(){
    }
    render();$("diagnostics").textContent="Elapsed: "+((Date.now()-startedAt)/1000).toFixed(1)+" s · Final chars: "+finalText.length+" · Partial chars: "+partialText.length;
   };
-  recognition.onerror=e=>{setStatus(errorMessage(e.error),e.error==="no-speech"?"warn":"bad");$("diagnostics").textContent="Error code: "+e.error+(e.message?" · "+e.message:"");};
-  recognition.onend=()=>{finish(ended?"user stopped":"browser ended recognition");if(finalText)setStatus("Recognition ended. Review the final transcript below.","good");else setStatus("Recognition ended without a final transcript. See diagnostics and try again.","warn")};
+  recognition.onerror=e=>{clearTimeout(startWatchdog);logEvent("onerror: "+e.error);setStatus(errorMessage(e.error),e.error==="no-speech"?"warn":"bad");$("diagnostics").textContent="Error code: "+e.error+(e.message?" · "+e.message:"");};
+  recognition.onend=()=>{clearTimeout(startWatchdog);logEvent("onend fired.");finish(ended?"user stopped":"browser ended recognition");if(finalText)setStatus("Recognition ended. Review the final transcript below.","good");else setStatus("Recognition ended without a final transcript. See diagnostics and try again.","warn")};
+  logEvent("Calling recognition.start()…");
   recognition.start();
- }catch(e){finish("start exception");setStatus("Could not start: "+e.message,"bad")}
+  startWatchdog=setTimeout(()=>{if(!running){logEvent("No onstart/onerror event received within 7 seconds.");setStatus("The button worked and start() returned, but the browser did not confirm that recognition started. Check the microphone test and browser speech service.","bad");$("diagnostics").textContent+=" · No recognition lifecycle event after 7 s";}},7000);
+ }catch(e){clearTimeout(startWatchdog);logEvent("Synchronous start exception: "+(e.name||"Error")+" · "+e.message);finish("start exception");setStatus("Could not start: "+(e.name||"Error")+" · "+e.message,"bad");$("diagnostics").textContent="Start exception: "+(e.name||"Error")+" · "+e.message}
 }
+async function testMicrophone(){logEvent("Microphone test button handler fired.");setStatus("Requesting microphone permission…","warn");try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("getUserMedia is unavailable; check HTTPS and browser support.");const stream=await navigator.mediaDevices.getUserMedia({audio:true});const tracks=stream.getTracks();logEvent("Microphone permission granted; audio track count: "+tracks.length+".");$("diagnostics").textContent="Microphone access: granted · Audio tracks: "+tracks.length+" · Secure context: "+window.isSecureContext;tracks.forEach(t=>t.stop());setStatus("Microphone access works. This does not guarantee the browser speech recognition service works.","good")}catch(e){logEvent("Microphone test failed: "+(e.name||"Error")+" · "+e.message);$("diagnostics").textContent="Microphone test: "+(e.name||"Error")+" · "+e.message+" · Secure context: "+window.isSecureContext;setStatus("Microphone test failed: "+(e.name||"Error")+" · "+e.message,"bad")}}
 function stop(){if(!recognition||!running)return;ended=true;setStatus("Stopping and asking the browser to finalize…","warn");try{recognition.stop()}catch(e){finish("stop exception");setStatus("Stop failed: "+e.message,"bad")};setTimeout(()=>{if(running){try{recognition.abort()}catch(e){}finish("stop timeout");setStatus("The browser did not finish recognition within 8 seconds. Any text already received is preserved.","warn")}},8000)}
-$("start").addEventListener("click",start);$("stop").addEventListener("click",stop);
+$("start").addEventListener("click",start);$("micTest").addEventListener("click",testMicrophone);$("stop").addEventListener("click",stop);
 $("clear").addEventListener("click",()=>{if(running)stop();finalText="";partialText="";render();$("diagnostics").textContent="Result cleared."});
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(finalText);setStatus("Final transcript copied.","good")}catch(e){setStatus("Clipboard unavailable. Select and copy the text manually.","warn")}});
+logEvent("Page loaded. Secure context: "+window.isSecureContext+" · API detected: "+!!SR+" · Visibility: "+document.visibilityState);
 if(!SR){$("capability").textContent="Not supported: this browser does not expose SpeechRecognition / webkitSpeechRecognition."; $("capability").className="status bad"}else{$("capability").textContent="Supported API detected: "+(window.SpeechRecognition?"SpeechRecognition":"webkitSpeechRecognition")+" · This confirms API availability only, not recognition quality."; $("capability").className="status good"}
 })();
 </script></body></html>
