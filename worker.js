@@ -1,5 +1,23 @@
 const DEFAULT_ORIGIN = "https://beakwings123-sketch.github.io";
 const MAX_AUDIO_BYTES = 24 * 1024 * 1024;
+const MAX_RECORDING_SECONDS = 120;
+const localBuckets = new Map();
+
+async function rateLimit(env, bindingName, key, limit, windowMs) {
+  const binding = env[bindingName];
+  if (binding && typeof binding.limit === "function") {
+    const result = await binding.limit({ key });
+    return result.success === true;
+  }
+  // Best-effort per-isolate fallback only. Configure a Cloudflare Rate Limiting binding for production-grade limits.
+  const now = Date.now();
+  const bucketKey = bindingName + ":" + key;
+  let bucket = localBuckets.get(bucketKey);
+  if (!bucket || now - bucket.start >= windowMs) bucket = { start: now, count: 0 };
+  bucket.count++;
+  localBuckets.set(bucketKey, bucket);
+  return bucket.count <= limit;
+}
 
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
@@ -63,7 +81,9 @@ export default {
       return json({ ok: true, service: "ATC Voice Trainer transcription proxy", groq_configured: Boolean(env.GROQ_API_KEY), model: env.GROQ_MODEL || "whisper-large-v3-turbo", app_token_required: Boolean(env.APP_TOKEN), deepgram_configured: Boolean(env.DEEPGRAM_API_KEY) }, 200, allowedOrigin);
     }
 
+    const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
     if (url.pathname === "/deepgram-token" && request.method === "POST") {
+      if (!(await rateLimit(env, "DEEPGRAM_LIMITER", clientKey, 30, 60_000))) return json({ error: "Too many streaming-token requests. Wait one minute and try again." }, 429, allowedOrigin);
       if (!env.DEEPGRAM_API_KEY) {
         return json({ error: "Worker is missing the DEEPGRAM_API_KEY secret." }, 500, allowedOrigin);
       }
@@ -96,6 +116,8 @@ export default {
       return json({ error: "Method not allowed" }, 405, allowedOrigin);
     }
 
+    if (!(await rateLimit(env, "TRANSCRIBE_LIMITER", clientKey, 8, 300_000))) return json({ error: "Transcription rate limit reached. Wait five minutes or review your service quota." }, 429, allowedOrigin);
+
     if (!env.GROQ_API_KEY) {
       return json({ error: "Worker is missing the GROQ_API_KEY secret." }, 500, allowedOrigin);
     }
@@ -105,6 +127,8 @@ export default {
       if (contentLength > MAX_AUDIO_BYTES + 1024 * 1024) {
         return json({ error: "Audio exceeds the 24 MB upload limit. Please record a shorter answer." }, 413, allowedOrigin);
       }
+      const duration = Number(request.headers.get("X-Recording-Duration") || 0);
+      if (duration > MAX_RECORDING_SECONDS) return json({ error: "Recording exceeds the 120-second limit. Please record a shorter answer." }, 413, allowedOrigin);
       const incoming = await request.formData();
       const file = incoming.get("file");
       if (!(file instanceof File) || !file.size) {
@@ -132,7 +156,8 @@ export default {
       const upstream = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
         method: "POST",
         headers: { "Authorization": "Bearer " + env.GROQ_API_KEY },
-        body: payload
+        body: payload,
+        signal: AbortSignal.timeout(45_000)
       });
 
       const raw = await upstream.text();
