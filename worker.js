@@ -27,7 +27,10 @@ export default {
     const requestOrigin = request.headers.get("Origin") || "";
     const allowedOrigin = env.ALLOWED_ORIGIN || DEFAULT_ORIGIN;
     if (requestOrigin !== allowedOrigin) {
-      return new Response("Origin not allowed", { status: 403 });
+      return new Response(JSON.stringify({ error: "Origin not allowed. Set ALLOWED_ORIGIN to the exact page origin." }), {
+        status: 403,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": requestOrigin || "null", "Vary": "Origin", "Cache-Control": "no-store" }
+      });
     }
 
     if (request.method === "OPTIONS") {
@@ -44,7 +47,7 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname !== "/health" && url.pathname !== "/transcribe" && url.pathname !== "/deepgram-token") {
+    if (url.pathname !== "/health" && url.pathname !== "/diagnostic" && url.pathname !== "/transcribe" && url.pathname !== "/deepgram-token") {
       return json({ error: "Not found" }, 404, allowedOrigin);
     }
 
@@ -54,6 +57,10 @@ export default {
 
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "ATC Voice Trainer transcription proxy" }, 200, allowedOrigin);
+    }
+
+    if (url.pathname === "/diagnostic" && request.method === "GET") {
+      return json({ ok: true, service: "ATC Voice Trainer transcription proxy", groq_configured: Boolean(env.GROQ_API_KEY), model: env.GROQ_MODEL || "whisper-large-v3-turbo", app_token_required: Boolean(env.APP_TOKEN), deepgram_configured: Boolean(env.DEEPGRAM_API_KEY) }, 200, allowedOrigin);
     }
 
     if (url.pathname === "/deepgram-token" && request.method === "POST") {
@@ -94,6 +101,10 @@ export default {
     }
 
     try {
+      const contentLength = Number(request.headers.get("content-length") || 0);
+      if (contentLength > MAX_AUDIO_BYTES + 1024 * 1024) {
+        return json({ error: "Audio exceeds the 24 MB upload limit. Please record a shorter answer." }, 413, allowedOrigin);
+      }
       const incoming = await request.formData();
       const file = incoming.get("file");
       if (!(file instanceof File) || !file.size) {

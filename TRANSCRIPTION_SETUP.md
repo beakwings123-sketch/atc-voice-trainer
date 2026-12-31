@@ -30,10 +30,10 @@ The Cloudflare Workers Free plan currently lists 100,000 requests/day and a 100 
 ## 3. Configure the website
 
 1. Open https://beakwings123-sketch.github.io/atc-voice-trainer/
-2. Go to **OPI INTERVIEW PRACTICE** and scroll to **06 / CLOUD TRANSCRIPTION** (the settings section is shared by ATC and OPI).
+2. Click **⚙ Settings** in the header (the same modal works in ATC and OPI modes) and open **06 / CLOUD TRANSCRIPTION**.
 3. Enter your Worker URL, for example `https://atc-voice-transcription.YOUR-SUBDOMAIN.workers.dev`.
 4. Enter the same `APP_TOKEN` value configured in Cloudflare.
-5. Click **Save transcription settings**, then **Test connection**.
+5. Click **Save transcription settings**, then **Test connection**. The test calls `/diagnostic` (falling back to `/health` on older Workers) and checks whether `GROQ_API_KEY` is configured, so a Worker-only health check cannot falsely report success.
 
 The endpoint and app token are stored in this browser's localStorage. Repeat this setup on another phone/browser.
 
