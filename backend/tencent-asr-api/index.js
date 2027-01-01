@@ -1,0 +1,167 @@
+"use strict";
+
+const crypto = require("node:crypto");
+
+const HOST = "asr.cloud.tencent.com";
+const PATH_PREFIX = "/asr/flash/v1/";
+
+function json(statusCode, payload, origin) {
+  return {
+    statusCode,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": origin || "null",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "Content-Type, X-ATC-Token",
+      "vary": "Origin"
+    },
+    body: JSON.stringify(payload)
+  };
+}
+
+function encodeRFC3986(value) {
+  return encodeURIComponent(String(value)).replace(/[!'()*]/g, c =>
+    "%" + c.charCodeAt(0).toString(16).toUpperCase()
+  );
+}
+
+function signTencentRequest(params, secretKey, appId) {
+  const sorted = Object.keys(params).sort();
+  const query = sorted.map(key =>
+    encodeRFC3986(key) + "=" + encodeRFC3986(params[key])
+  ).join("&");
+  const path = PATH_PREFIX + appId;
+  const source = "POST" + HOST + path + "?" + query;
+  return {
+    query,
+    authorization: crypto.createHmac("sha1", secretKey).update(source).digest("base64")
+  };
+}
+
+function getHeader(headers, name) {
+  if (!headers) return "";
+  const key = Object.keys(headers).find(k => k.toLowerCase() === name.toLowerCase());
+  return key ? String(headers[key]) : "";
+}
+
+function getBodyBuffer(event) {
+  if (Buffer.isBuffer(event.body)) return event.body;
+  if (typeof event.body !== "string") return Buffer.alloc(0);
+  return event.isBase64Encoded
+    ? Buffer.from(event.body, "base64")
+    : Buffer.from(event.body, "binary");
+}
+
+function getAllowedOrigin(requestOrigin) {
+  const configured = (process.env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
+  if (!requestOrigin) return configured[0] || "";
+  return configured.includes(requestOrigin) ? requestOrigin : "";
+}
+
+exports.main_handler = async (event) => {
+  const requestOrigin = getHeader(event.headers, "origin");
+  const allowedOrigin = getAllowedOrigin(requestOrigin);
+
+  if (requestOrigin && !allowedOrigin) {
+    return json(403, { success: false, error: "Origin is not allowed." }, "null");
+  }
+
+  const method = String(event.httpMethod || event.requestContext?.http?.method || "POST").toUpperCase();
+  if (method === "OPTIONS") {
+    return {
+      statusCode: 204,
+      headers: {
+        "access-control-allow-origin": allowedOrigin || "null",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "Content-Type, X-ATC-Token",
+        "access-control-max-age": "600",
+        "vary": "Origin"
+      },
+      body: ""
+    };
+  }
+  if (method !== "POST") return json(405, { success: false, error: "Method not allowed." }, allowedOrigin);
+
+  const expectedToken = process.env.ATC_API_TOKEN || "";
+  const suppliedToken = getHeader(event.headers, "x-atc-token");
+  if (!expectedToken || !suppliedToken || suppliedToken !== expectedToken) {
+    return json(401, { success: false, error: "Invalid or missing ATC API token." }, allowedOrigin);
+  }
+
+  const appId = process.env.TENCENT_APP_ID || "";
+  const secretId = process.env.TENCENT_SECRET_ID || "";
+  const secretKey = process.env.TENCENT_SECRET_KEY || "";
+  if (!appId || !secretId || !secretKey) {
+    return json(503, { success: false, error: "Tencent ASR credentials are not configured on the server." }, allowedOrigin);
+  }
+
+  const contentType = getHeader(event.headers, "content-type").toLowerCase();
+  if (!contentType.includes("audio/wav") && !contentType.includes("application/octet-stream")) {
+    return json(415, { success: false, error: "Upload a WAV audio file. The browser app prepares WAV before sending." }, allowedOrigin);
+  }
+
+  const audio = getBodyBuffer(event);
+  const maxBytes = 6 * 1024 * 1024;
+  if (!audio.length) return json(400, { success: false, error: "Audio body is empty." }, allowedOrigin);
+  if (audio.length > maxBytes) return json(413, { success: false, error: "Audio exceeds the 6 MB upload limit." }, allowedOrigin);
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = {
+    engine_type: "16k_en",
+    filter_punc: "0",
+    first_channel_only: "1",
+    secretid: secretId,
+    timestamp: String(timestamp),
+    voice_format: "wav",
+    word_info: "1"
+  };
+  const signed = signTencentRequest(params, secretKey, appId);
+  const url = "https://" + HOST + PATH_PREFIX + encodeRFC3986(appId) + "?" + signed.query;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 55000);
+  try {
+    const upstream = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Authorization": signed.authorization,
+        "Content-Type": "application/octet-stream",
+        "Content-Length": String(audio.length)
+      },
+      body: audio,
+      signal: controller.signal
+    });
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || Number(result.code) !== 0) {
+      const status = Number(result.code) === 4002 ? 502 : 502;
+      return json(status, {
+        success: false,
+        error: result.message || "Tencent ASR request failed.",
+        providerCode: result.code ?? null,
+        requestId: result.request_id || null
+      }, allowedOrigin);
+    }
+
+    const transcript = Array.isArray(result.flash_result)
+      ? result.flash_result.map(item => item && item.text ? item.text : "").filter(Boolean).join(" ").trim()
+      : "";
+    return json(200, {
+      success: true,
+      transcript,
+      requestId: result.request_id || null,
+      audioDurationMs: Number(result.audio_duration) || null,
+      engine: "tencent-asr-16k_en"
+    }, allowedOrigin);
+  } catch (error) {
+    const timedOut = error && error.name === "AbortError";
+    return json(504, {
+      success: false,
+      error: timedOut ? "Tencent ASR request timed out." : "Could not reach Tencent ASR.",
+    }, allowedOrigin);
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+exports._test = { signTencentRequest, encodeRFC3986 };
