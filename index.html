@@ -566,8 +566,18 @@ async function loadOpiBank(){
 function opiEdit(add){const question=$("opiEditQuestion").value.trim(),answer=$("opiEditAnswer").value.trim(),focus=$("opiEditFocus").value.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!question||!answer){toast("Please enter both a question and a reference answer.");return}const q={question,answer,focus};if(add){opiQuestions.splice(opiIdx+1,0,q);opiIdx++}else if(opiQuestions.length)opiQuestions[opiIdx]=q;else{opiQuestions.push(q);opiIdx=0}opiRender();toast(add?"Question added.":"Question updated.")}
 function opiWords(s){return normalize(s).split(/\s+/).filter(w=>w.length>2&&!["the","and","for","with","that","this","from","have","has","had","was","were","are","you","your","they","them","their","then","than","into","when","what","which","would","could","should","will","can","not","but","about","because","there","also","very","more","some","such","our","its"].includes(w))}
 function scoreOPI(){
- const q=opiCurrent();if(!q||!recognized.trim())return;
- const ans=recognized.trim(),ref=q.answer||"",words=ans.split(/\s+/).filter(Boolean),lower=ans.toLowerCase();
+ const q=opiCurrent();if(!q)return;
+ const ans=recognized.trim();
+ if(!ans){
+  $("#opiTotal").textContent="—";
+  $("#opiContent").textContent="—";
+  $("#opiComprehension").textContent="—";
+  $("#opiStructure").textContent="—";
+  $("#opiVocabulary").textContent="—";
+  $("#opiAdvice").textContent="Record an answer to receive feedback.";
+  return;
+ }
+ const ref=q.answer||"",words=ans.split(/\s+/).filter(Boolean),lower=ans.toLowerCase();
  const focus=q.focus&&q.focus.length?q.focus:[...new Set(opiWords(ref).filter(w=>w.length>4))].slice(0,8);
  const stem=w=>{w=String(w).toLowerCase().replace(/[^a-z']/g,'');if(w.length<=3)return w;if(w.endsWith('ies'))return w.slice(0,-3)+'y';if(w.endsWith('sses'))return w.slice(0,-2);if(w.endsWith('s')&&!w.endsWith('ss'))return w.slice(0,-1);if(w.endsWith('ation'))return w.slice(0,-5)+'ate';if(w.endsWith('ance'))return w.slice(0,-4);if(w.endsWith('ing'))return w.slice(0,-3);if(w.endsWith('ed'))return w.slice(0,-2);return w;};
  const heard=new Set(opiWords(ans).map(stem));
