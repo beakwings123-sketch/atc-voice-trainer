@@ -569,8 +569,9 @@ function scoreOPI(){
  const q=opiCurrent();if(!q||!recognized.trim())return;
  const ans=recognized.trim(),ref=q.answer||"",words=ans.split(/\s+/).filter(Boolean),lower=ans.toLowerCase();
  const focus=q.focus&&q.focus.length?q.focus:[...new Set(opiWords(ref).filter(w=>w.length>4))].slice(0,8);
- const heard=new Set(opiWords(ans));
- const covered=focus.filter(item=>opiWords(item).some(w=>heard.has(w)));
+ const stem=w=>{w=String(w).toLowerCase().replace(/[^a-z']/g,'');if(w.length<=3)return w;if(w.endsWith('ies'))return w.slice(0,-3)+'y';if(w.endsWith('sses'))return w.slice(0,-2);if(w.endsWith('s')&&!w.endsWith('ss'))return w.slice(0,-1);if(w.endsWith('ation'))return w.slice(0,-5)+'ate';if(w.endsWith('ance'))return w.slice(0,-4);if(w.endsWith('ing'))return w.slice(0,-3);if(w.endsWith('ed'))return w.slice(0,-2);return w;};
+ const heard=new Set(opiWords(ans).map(stem));
+ const covered=focus.filter(item=>opiWords(item).some(w=>heard.has(stem(w))));
  const comprehension=focus.length?Math.round(covered.length/focus.length*50)/10:2.5;
  const issues=[];
  if(/\b(i am agree|he don't|she don't|it don't|people is|they is|we was|i has|he have|she have)\b/i.test(ans))issues.push("Subject–verb agreement: use forms such as “I agree”, “people are” and “he has”.");
