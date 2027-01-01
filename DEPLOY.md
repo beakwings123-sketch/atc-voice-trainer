@@ -10,16 +10,24 @@ The site is published from the repository's `main` branch. After a commit, allow
 
 ## Tencent Cloud transcription backend
 
-The front end now supports post-recording transcription through a separate Tencent Cloud Function. The function source is in:
+The front end supports post-recording transcription through a Tencent Cloud SCF **Web Function**. The source package is in:
 
 `backend/tencent-asr-api/`
 
-Follow that folder's README to create a standard Node.js Cloud Function, configure server-side Tencent credentials and an app access token, and enable an HTTP trigger.
+Follow that folder's README. Important setup points:
 
-After deployment, open **Settings → 08 / CLOUD TRANSCRIPTION** in the app and enter:
-- The HTTPS URL of the function's HTTP trigger.
+- Create a **Web Function**, not an Event Function.
+- Runtime: **Node.js 20.19**.
+- Upload the backend folder as a ZIP whose root contains `index.js`, `package.json`, and executable `scf_bootstrap`.
+- Configure the five server-side environment variables.
+- Enable a public **Function URL** with **Open** authorization and CORS limited to `https://beakwings123-sketch.github.io`, methods `POST, OPTIONS`, headers `Content-Type, X-ATC-Token`.
+- Set the timeout to at least 60 seconds and memory to at least 256 MB.
+
+After deployment, open the Function URL in a browser. A JSON response with `"status":"online"` confirms that the web server is reachable. Then open **Settings → 08 / CLOUD TRANSCRIPTION** in ATC Voice Trainer and enter:
+
+- The HTTPS Function URL.
 - The separate `ATC_API_TOKEN` value configured in the function.
 
-Do not enter Tencent SecretID or SecretKey in the browser. They belong only in the function environment variables.
+Do not enter Tencent SecretId or SecretKey in the browser. They belong only in the function environment variables.
 
 Until the function is deployed and configured, local recording/playback and manual transcript entry remain available. The app does not silently fall back to browser-native speech recognition.
