@@ -12,21 +12,29 @@ https://beakwings123-sketch.github.io/atc-voice-trainer/
 - OPI interview practice with imported question banks and reference answers.
 - Text-to-speech playback with ICAO-style radiotelephony pronunciation options.
 - Local microphone recording and playback.
-- Manual transcript entry/paste for ATC checklist and OPI text review.
+- Tencent Cloud ASR integration for post-recording transcription (requires the separate server function to be deployed and configured).
+- Automatic transcript handoff to the existing ATC checklist and OPI text-review scoring.
+- Manual transcript entry/paste remains available.
 - TXT, DOCX and PPTX question-bank import support.
 
-## Transcription status
+## Transcription architecture
 
-Automatic speech transcription is temporarily disabled. The page records and plays audio locally; it does not upload recordings to a transcription provider.
+The browser records audio locally, converts the recording to mono 16 kHz PCM WAV, then sends it to a separately deployed Tencent Cloud Function. The function calls Tencent Cloud's English recording-file recognition Flash API and returns the transcript. The existing scoring code remains in the browser.
 
-Browser-native speech recognition was previously unreliable on some Android Chrome and iOS Safari combinations, so it is not silently enabled as a fallback.
+The browser does not call Tencent directly and does not contain Tencent SecretID / SecretKey. The API endpoint and a separate app access token are entered in **Settings → 08 / CLOUD TRANSCRIPTION** and stored in that browser's local storage.
+
+The cloud transcription path is inactive until the Tencent function is deployed and the endpoint/token are configured. Without configuration, recording, playback and manual transcript entry continue to work.
+
+## Backend deployment
+
+See [backend/tencent-asr-api/README.md](backend/tencent-asr-api/README.md) for the Tencent Cloud Function code, environment variables and deployment steps.
 
 ## Privacy
 
-Recordings remain in the browser session as local audio blobs and are not sent to a transcription service by this version. Save or review important recordings before closing or refreshing the page.
+Recordings are retained locally for replay in the current browser session. If cloud transcription is configured, pressing Stop uploads the audio to Tencent Cloud for recognition. The backend code does not write uploaded audio to disk. Do not upload company operational recordings or personal information unless permitted by your organization's rules.
 
 ## Deployment
 
-The app is a static GitHub Pages site. See [DEPLOY.md](DEPLOY.md).
+The front end is a static GitHub Pages site. See [DEPLOY.md](DEPLOY.md).
 
 This is an independent practice tool, not an official ICAO, PEPEC, EPTA or operator assessment.
