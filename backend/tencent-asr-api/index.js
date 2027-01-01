@@ -87,7 +87,7 @@ exports.main_handler = async (event) => {
       headers: {
         "access-control-allow-origin": allowedOrigin || "null",
         "access-control-allow-methods": "POST, OPTIONS",
-        "access-control-allow-headers": "Content-Type, X-ATC-Token",
+        "access-control-allow-headers": "Content-Type",
         "access-control-max-age": "600",
         "vary": "Origin"
       },
