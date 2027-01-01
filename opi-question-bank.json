@@ -1,0 +1,924 @@
+[
+  {
+    "category": "Cabin crew / evacuation",
+    "question": "What can you do to help the cabin crew in evacuation?",
+    "answer": "Before departure, take part in a joint briefing: confirm exits, evacuation routes, slides/rafts, firefighting and medical equipment, special passengers, cargo/payload, and our respective roles. During an evacuation, coordinate with the cabin crew through the interphone/PTFE, make and pass clear commands, open/close doors only as trained and safe, assist at assigned exits, direct and assist passengers, and support cabin crew in accounting for people. After the event, support accountability, casualties, handover to emergency services, and reporting. Follow the QRH/company SOP; if the cockpit is evacuated, the most senior available person should command, and cabin crew should not be left without clear direction.",
+    "focus": [
+      "joint briefing",
+      "clear command and communication",
+      "door/exit coordination",
+      "passenger assistance",
+      "accountability and handover"
+    ]
+  },
+  {
+    "category": "Flotation devices",
+    "question": "Flotation devices — Q1: What are flotation devices and what are they used for?",
+    "answer": "Flotation devices include life vests and life rafts, and sometimes lifeboats, used for water landings, ditching or evacuation over water. Vests keep a person afloat and may provide thermal protection; rafts provide buoyancy, shelter and transport after evacuation. Their types, locations and quantities are specified by the aircraft type and equipment list. They are not normal flight equipment and should be used only when the situation and crew instructions require.",
+    "focus": [
+      "types and locations",
+      "water landing/ditching",
+      "vest versus raft",
+      "crew instructions",
+      "not normal flight equipment"
+    ]
+  },
+  {
+    "category": "Flotation devices",
+    "question": "Flotation devices — Q2: What should you do before and during a water landing or evacuation?",
+    "answer": "Confirm whether the landing/route is over water and whether a ditching is possible. Brief the cabin crew and passengers on flotation equipment, brace/impact positions and egress. Secure loose items, check access to vests/rafts, and be ready to abandon or take ditching posture. After water impact or when evacuation is ordered, follow crew commands: do not inflate a raft inside the cabin, do not jump until instructed, don empt y the aircraft in an orderly way, put on a vest, account for occupants, board or recover the raft, and avoid swimming unless necessary. Follow survival and post-recovery procedures.",
+    "focus": [
+      "confirm water/ditching",
+      "brief and brace",
+      "secure loose items",
+      "do not inflate inside",
+      "jump only when instructed",
+      "account and board raft",
+      "survival procedures"
+    ]
+  },
+  {
+    "category": "Flotation devices",
+    "question": "Flotation devices — Q3: What pre-flight checks and limitations apply to flotation equipment?",
+    "answer": "Verify that vests, rafts and related equipment are serviceable, accessible, correctly stowed and within inspection/expiry limits, and that quantities match the equipment/load requirements. Check doors, slides, hatches and evacuation routes as applicable. Report defects or discrepancies and follow company/MEL/dispatch rules; do not depart with defective flotation equipment unless an approved disposition exists. Include flotation equipment in the emergency briefing and ensure cabin crew know how to access it.",
+    "focus": [
+      "serviceability and expiry",
+      "quantity/stowage",
+      "access/egress",
+      "MEL/dispatch",
+      "briefing and defect reporting"
+    ]
+  },
+  {
+    "category": "EBT (Evidence-Based Training)",
+    "question": "EBT (Evidence-Based Training) — Q1: What is Evidence-Based Training (EBT) and how does it differ from traditional manoeuvre-based training?",
+    "answer": "EBT is a competency-based training and assessment method. It uses evidence from operations, data, simulators and line-oriented training to identify the competencies and behaviours needed for safe, effective and efficient operation. Rather than judging only whether a manoeuvre was flown within fixed numbers, EBT assesses integrated performance such as application of procedures, communication, flight-path management (manual and automation), leadership/teamwork, problem solving and decision making, situation awareness and workload management. Threats and errors are explicitly considered, and training/assessment is designed around them.",
+    "focus": [
+      "competency-based",
+      "integrated performance",
+      "threats and errors",
+      "data/sim/line-oriented",
+      "beyond manoeuvre pass-fail"
+    ]
+  },
+  {
+    "category": "EBT (Evidence-Based Training)",
+    "question": "EBT (Evidence-Based Training) — Q2: Which competencies and behaviours would you demonstrate in an EBT or line-oriented check?",
+    "answer": "I would apply the QRH/SOP and normal procedures, communicate clearly and timely, manage the flight path manually and with automation as appropriate, demonstrate leadership and teamwork, use checklists/flows correctly, monitor instruments and the environment, recognize and manage threats/errors, make timely decisions, delegate and assert when needed, and maintain safe flight path and company standards. I would also show situational awareness, workload management and a professional, calm approach, including recovery when something goes wrong.",
+    "focus": [
+      "procedures/SOP",
+      "communication",
+      "flight-path management",
+      "CRM/leadership/teamwork",
+      "threat/error management",
+      "decision making",
+      "workload"
+    ]
+  },
+  {
+    "category": "EBT (Evidence-Based Training)",
+    "question": "EBT (Evidence-Based Training) — Q3: How does EBT change the way you prepare and monitor your own performance?",
+    "answer": "I would prepare for the competencies and integrated scenarios, not only memorised manoeuvres. That means reviewing the company/EBT objectives, CRM and decision-making, manual flying and automation management, threat and error management, and using simulator/data/line-oriented experience. I would self-assess, seek feedback, debrief errors and near-misses, and maintain currency and manual skills. EBT also means accepting that performance is judged in context, so I would be ready for atypical situations and show consistent, safe behaviour rather than a single good pass/fail result.",
+    "focus": [
+      "prepare for competencies/scenarios",
+      "CRM and decision making",
+      "manual/automation",
+      "self-assessment and debrief",
+      "currency",
+      "feedback"
+    ]
+  },
+  {
+    "category": "FCTM (Flight Crew Training Manual)",
+    "question": "FCTM (Flight Crew Training Manual) — Q1: What is the Flight Crew Training Manual (FCTM) and what does it contain?",
+    "answer": "The FCTM is a company/type training manual that supports pilot training and standardization. It typically contains training objectives, normal/abnormal/emergency doctrine, manoeuvres and standards, qualification/requalification requirements, benchmarking and guidance for instructors and pilots. It complements the FCOM, QRH and operations manual; it is not a substitute for those documents. The current company-approved version governs.",
+    "focus": [
+      "company/type training manual",
+      "objectives and standards",
+      "abnormal/emergency doctrine",
+      "qualification/requalification",
+      "complements FCOM/QRH"
+    ]
+  },
+  {
+    "category": "FCTM (Flight Crew Training Manual)",
+    "question": "FCTM (Flight Crew Training Manual) — Q2: How is the FCTM used in training and line operations?",
+    "answer": "It supports lesson plans, simulator sessions, checks, mentoring and standardization across pilots and instructors. Pilots use it to prepare for checks, conversion or type training, and it reflects the company's standards, aircraft limitations and operational philosophy. It is used alongside the FCOM/QRH and company SOPs, with controlled versions and training records. It helps make training and line performance consistent, but the governing operational documents and regulations still apply.",
+    "focus": [
+      "lesson plans/sim/checks",
+      "standardization",
+      "preparation for checks/conversion",
+      "company standards",
+      "controlled versions",
+      "FCOM/QRH"
+    ]
+  },
+  {
+    "category": "FCTM (Flight Crew Training Manual)",
+    "question": "FCTM (Flight Crew Training Manual) — Q3: What would you do if the FCTM were unclear, outdated or inconsistent with the QRH/SOP?",
+    "answer": "I would not act on an unclear or potentially unsafe procedure. I would refer to the QRH/FCOM/company SOP/technical operations, use the most current approved guidance, and follow the applicable SOP/QRH in the meantime. I would report the discrepancy or training-material issue through the proper channel, support a debrief or safety report if relevant, and wait for clarification before changing my normal response. Safety and the approved hierarchy of documents take precedence.",
+    "focus": [
+      "do not act on unclear/unsafe guidance",
+      "QRH/FCOM/SOP/technical ops",
+      "report discrepancy",
+      "debrief",
+      "document control"
+    ]
+  },
+  {
+    "category": "Emergency response guide",
+    "question": "Emergency response guide — Q1: What is an emergency response guide/QRH and how do you use it?",
+    "answer": "An emergency response guide or quick reference handbook (QRH) provides quick access to emergency and abnormal procedures, actions, limits and required communications. It is used with the FCOM/QRH/EMPS and company SOP. For critical cases, immediate actions should be well rehearsed; for complex events, use the guide/checklists. I would prioritize aviate, navigate and communicate, apply the appropriate procedure, and not deviate unless the situation, time or company guidance requires it. The guide must be current and accessible.",
+    "focus": [
+      "quick reference",
+      "emergency/abnormal procedures",
+      "limits and calls",
+      "QRH/EMPS/SOP",
+      "rehearse critical actions",
+      "current/accessible"
+    ]
+  },
+  {
+    "category": "Emergency response guide",
+    "question": "Emergency response guide — Q2: How would you approach a serious in-flight emergency such as rapid decompression or fire?",
+    "answer": "I would first aviate, navigate and communicate: establish control, reduce speed/altitude or configure as required, and notify ATC/company. Then I would use the QRH/EMPS, prioritize the flight crew and passengers, prepare for a possible landing, and manage resources/checklists. The captain/company would be informed, and the crew would coordinate descent, configuration, cabin preparation, emergency landing/evacuation if needed. The aim is to stabilize the aircraft, make timely decisions and avoid unnecessary complexity.",
+    "focus": [
+      "aviate/navigate/communicate",
+      "QRH/EMPS",
+      "prioritize people",
+      "prepare landing",
+      "declare/coordinate",
+      "checklists/resources"
+    ]
+  },
+  {
+    "category": "Emergency response guide",
+    "question": "Emergency response guide — Q3: How do you keep the emergency guide current, accessible and the crew trained?",
+    "answer": "Through controlled-document and version-control processes, secure/updated copies in the cockpit/cabin, and training such as LOFT/simulator/drills/refreshers. Crew should know where the guide is, how to use it, and when to report missing/obsolete pages. Company/maintenance/technical operations should manage changes, and safety reports/debriefs should feed back into training. Accessibility and rehearsed use are as important as the document content.",
+    "focus": [
+      "document control/version",
+      "accessible copies",
+      "training/drills/refreshers",
+      "report missing/obsolete",
+      "feedback loop"
+    ]
+  },
+  {
+    "category": "NOTOC — Notice to the Captain",
+    "question": "NOTOC — Notice to the Captain — Q1: What is a NOTOC and when is it used?",
+    "answer": "A NOTOC is a notice to the captain, usually a rapid/informal notification about dangerous goods, special cargo, or other urgent information that the crew should know before or during a flight. It is not the same as a formal NOTAM. It is typically delivered by the station, operations/dispatch or another responsible party so the flight crew can brief themselves and take appropriate action. Company procedures and regulations govern how it is sent and acknowledged.",
+    "focus": [
+      "notice to the captain",
+      "dangerous goods/special cargo",
+      "rapid/informal",
+      "not a NOTAM",
+      "pre-flight awareness"
+    ]
+  },
+  {
+    "category": "NOTOC — Notice to the Captain",
+    "question": "NOTOC — Notice to the Captain — Q2: What would you do if you received a NOTOC about dangerous goods?",
+    "answer": "I would review the contents and confirm the cargo/ULD/location, quantity, classification and any handling or segregation requirements. I would brief the relevant crew, assess the operational/emergency implications, and update the load sheet/operations information as required. I would coordinate with the station/dispatch and query any unclear or suspicious information before departure. If I could not confirm compliance or the flight could not be operated safely within the rules, I would not dispatch and would escalate.",
+    "focus": [
+      "review contents/cargo/ULD",
+      "brief crew",
+      "segregation/quantity/limitations",
+      "update load sheet/ops",
+      "query/escalate",
+      "no dispatch if non-compliant"
+    ]
+  },
+  {
+    "category": "NOTOC — Notice to the Captain",
+    "question": "NOTOC — Notice to the Captain — Q3: How do you ensure the NOTOC reaches the right people and is acted on?",
+    "answer": "Use the company's standard delivery and acknowledgement process, include it in the pre-flight briefing, and record the action taken. If it is not received or is unclear, escalate to dispatch/station/ops before departure. Train and communicate the procedure so pilots and cabin crew know what a NOTOC is and what to do. The goal is timely awareness and action, not just delivery of a piece of paper.",
+    "focus": [
+      "standard delivery/acknowledgement",
+      "pre-flight brief",
+      "record action",
+      "escalate if unclear",
+      "training/communication"
+    ]
+  },
+  {
+    "category": "Ramp inspection / charter",
+    "question": "Inspector doing ramp check, how do you know your flight is chartered?",
+    "answer": "I would know the flight's status from the operational/dispatch documentation, not from an assumption: the flight number/route, aircraft registration, crew, passenger/cargo manifest, load sheet, flight plan and the company's authorization/contract or operating approval. A chartered flight is a specific commercial arrangement; it is not simply any flight with passengers. I would be able to explain whether the flight is scheduled, charter, ferry, position, training or another operational purpose, and I would present the relevant documents/authorizations if an inspector asks. If I were unsure, I would check with dispatch/operations rather than guess, and I would answer factually and cooperate with the inspection.",
+    "focus": [
+      "operational/dispatch documentation",
+      "flight status/contract",
+      "manifest/load sheet",
+      "scheduled vs charter/ferry/training",
+      "verify with dispatch",
+      "factual cooperation"
+    ]
+  },
+  {
+    "category": "AP downgraded at alert height (AH) — what should you do?",
+    "question": "AP downgraded at alert height (AH) — what should you do? — Q1: What does an approach procedure downgrade at alert height mean, and why is it critical?",
+    "answer": "An approach downgrade means the published approach/category or minima has been changed, for example due to weather, equipment or operational conditions. At alert height, the crew must make the decision to continue only if the approach is still viable within the approved/company criteria; otherwise the approach must be abandoned. AH is the point at which the decision has to be made; continuing below it without a viable approach is not acceptable. The exact criteria come from the approach plate/company SOP/regulatory requirements.",
+    "focus": [
+      "approach/category downgrade",
+      "alert height",
+      "viability decision",
+      "go around/alternate",
+      "do not continue below AH",
+      "approach plate/SOP"
+    ]
+  },
+  {
+    "category": "AP downgraded at alert height (AH) — what should you do?",
+    "question": "AP downgraded at alert height (AH) — what should you do? — Q2: What are the immediate actions and priorities?",
+    "answer": "Aviate, navigate and communicate. If the approach is not viable at AH, go around promptly, following the go-around/approach SOP. Consider the alternate, holding, diversion and fuel state, and inform ATC/cabin/company as appropriate. Do not descend below AH or continue an approach that no longer meets the approved criteria. Manage configuration, energy and obstacles, and use automation/manual flight as the SOP requires. The decision should be timely, documented where required, and based on the actual weather/equipment/company criteria.",
+    "focus": [
+      "aviate/navigate/communicate",
+      "prompt go-around",
+      "SOP/configuration/energy",
+      "alternate/holding/fuel",
+      "inform ATC/cabin",
+      "no below AH"
+    ]
+  },
+  {
+    "category": "AP downgraded at alert height (AH) — what should you do?",
+    "question": "AP downgraded at alert height (AH) — what should you do? — Q3: How do you plan ahead and communicate for a possible downgrade?",
+    "answer": "At briefing, review the approach, weather, company minima, equipment and alternate/holding options; brief the go-around/alternate decision and fuel plan. Monitor the approach and weather, and be ready to call/act at AH. Coordinate with ATC for clearances/alternates and with the company/operations as needed. Use CRM to ensure both pilots are aware and the decision is shared. After the event, document/debrief as required and feed lessons back.",
+    "focus": [
+      "briefing/weather/minima/equipment",
+      "alternate/fuel plan",
+      "AH monitoring",
+      "ATC/company coordination",
+      "CRM",
+      "documentation/debrief"
+    ]
+  },
+  {
+    "category": "Difference of visual reference between Cat 2 and Cat 3",
+    "question": "Difference of visual reference between Cat 2 and Cat 3 — Q1: What are the main differences in minima and visual references between Cat 2 and Cat 3 approaches?",
+    "answer": "Cat 2 generally has a decision height around 100–200 ft and RVR in the 300–400 m range, while Cat 3 can have DH below 100 ft or no DH, with lower RVR limits depending on the category (a/b/c) and aircraft/company approval. Both require the specified visual references, such as approach lighting, touchdown zone/aiming point, threshold/centerline and runway lights. Cat 3 may permit autopilot/autoland and more automated landing, but pilot monitoring, transition/manual flying and disautomation requirements still apply. Exact minima/category limits must come from the approved approach/regulatory/company documents.",
+    "focus": [
+      "Cat 2 DH/RVR",
+      "Cat 3 DH/no DH",
+      "visual references",
+      "autopilot/autoland",
+      "pilot transition/qualification",
+      "approved category"
+    ]
+  },
+  {
+    "category": "Difference of visual reference between Cat 2 and Cat 3",
+    "question": "Difference of visual reference between Cat 2 and Cat 3 — Q2: What visual references and lighting would you expect, and what do you do if they are lost?",
+    "answer": "You would expect the published approach/landing visual references: approach lights, touchdown zone/aiming point, runway threshold/centerline, edge/runway lights, and any company/runway-status aids. For Cat 3, high-intensity approach/runway lighting and approved equipment may be important. If the required visual references are not acquired or are lost, or the flight is not stabilized/qualified, the correct action is to go around/use the approved alternate; do not descend below minima without the required references. Use RVR/visibility reports and ATC/company information.",
+    "focus": [
+      "approach/landing references",
+      "TDZ/aiming point/threshold/centerline/runway lights",
+      "loss of references = go around",
+      "RVR/ATC",
+      "no below minima"
+    ]
+  },
+  {
+    "category": "Difference of visual reference between Cat 2 and Cat 3",
+    "question": "Difference of visual reference between Cat 2 and Cat 3 — Q3: What aircraft, automation, crew and training requirements/risks apply?",
+    "answer": "The aircraft, approach, autopilot/autoland and crew must be approved/qualified for the category, with the required training and currency. Automation can reduce the work of flying in low visibility, but it also requires monitoring, mode/activation awareness, manual transition and disautomation planning. Risks include equipment/automation failure, loss of visual references, weather/visibility changes and crew complacency. The safe approach is to use automation as an aid, monitor and verify, follow SOP, and go around if the conditions/requirements are not met.",
+    "focus": [
+      "approved aircraft/approach/equipment",
+      "crew training/currency",
+      "automation monitoring/transition",
+      "failure/complacency risks",
+      "go around/SOP"
+    ]
+  },
+  {
+    "category": "Holdover time",
+    "question": "Holdover time — Q1: What is holdover time, and what does it depend on?",
+    "answer": "Holdover time is the period during which anti-icing fluid is expected to remain effective against icing conditions. It depends on the fluid type/type, temperature, the presence/size of droplets and the measured/visible icing conditions, and it is provided by the deicing/anti-icing certificate and weather data. It is not a fixed guarantee for all conditions; if conditions change or time expires, the protection may no longer be valid.",
+    "focus": [
+      "anti-icing fluid effectiveness",
+      "fluid type",
+      "temperature/droplets/weather",
+      "certificate/weather data",
+      "not a fixed guarantee"
+    ]
+  },
+  {
+    "category": "Holdover time",
+    "question": "Holdover time — Q2: How do you use holdover information in pre-flight and departure?",
+    "answer": "Confirm that deicing/anti-icing was done, which fluid/product was used, the stated holdover time, the current weather and the elapsed time. If the aircraft is within holdover and conditions are unchanged, it may be possible to depart; if the holdover is exceeded or conditions worsen, the aircraft should be re-deiced/re-anti-iced before takeoff. Coordinate with station/maintenance, document the action, and ensure the crew/ground are aware. Do not depart with contaminated wings or without valid protection.",
+    "focus": [
+      "confirm fluid/holdover/weather/time",
+      "within vs exceeded",
+      "reapply/deice",
+      "coordinate station/maintenance",
+      "document",
+      "no contaminated wings"
+    ]
+  },
+  {
+    "category": "Holdover time",
+    "question": "Holdover time — Q3: What do you do if holdover expires or the information is uncertain?",
+    "answer": "Treat the aircraft as unprotected and reapply deicing/anti-icing before takeoff, or delay/divert per company/regulatory SOP if that is not possible. Inform the ground/company and coordinate the next action; do not rely on expired fluid or assume the conditions remain the same. Safety and compliance come first; if the departure cannot be made within the approved limits, the flight should be held or changed.",
+    "focus": [
+      "treat as unprotected",
+      "reapply/deice",
+      "delay/diversion per SOP",
+      "inform/coordinate",
+      "no reliance on expired fluid"
+    ]
+  },
+  {
+    "category": "Flashlight",
+    "question": "Flashlight — Q1: Why is a flashlight important in aviation operations?",
+    "answer": "A flashlight is a simple but important tool for night/low-visibility work, ramp/hangar inspections, emergency/evacuation support, cabin/cockpit checks, aircraft surface inspections and cargo/ground tasks. It helps people see hazards, read markings/instructions and operate safely when illumination is poor. It should be working, adequately charged/battery-powered, secure and appropriate for the task, with a spare where required.",
+    "focus": [
+      "night/low visibility",
+      "inspections/ramp/emergency",
+      "see hazards/read markings",
+      "working/spare/secure",
+      "appropriate use"
+    ]
+  },
+  {
+    "category": "Flashlight",
+    "question": "Flashlight — Q2: How do you use a flashlight safely on the ramp or during an inspection?",
+    "answer": "Use it to illuminate the task, not to shine in the eyes of crew, passengers or other workers. Be aware of glare, wind/tempest, and the need to keep the light secure; use protective gloves/equipment as appropriate and follow ramp safety/airport rules. Do not use a flashlight as a substitute for required lighting or as a distraction; coordinate with ground personnel/vehicles and maintain communication. If the light fails, use a spare/report it and make the area safe.",
+    "focus": [
+      "avoid shining in eyes",
+      "secure/control glare",
+      "ramp safety/ground coordination",
+      "not a substitute for required lighting",
+      "spare/report/fail-safe"
+    ]
+  },
+  {
+    "category": "Flashlight",
+    "question": "Flashlight — Q3: What checks and limits apply to flashlights used in operations?",
+    "answer": "Check battery/charge, condition, housing/switch and suitability before use; carry a spare where required and include the required equipment in the company/emergency kit per SOP. Test it before a critical task/emergency if time permits. Report defects and remove damaged lights from service. Use it within its limitations (water/dust/temperature/impact) and follow safety rules around fuel/ignition sources and moving vehicles; do not let it distract from the task.",
+    "focus": [
+      "battery/condition/suitability",
+      "spare/emergency kit",
+      "test/report defects",
+      "limitations (water/dust/impact)",
+      "safety around fuel/vehicles",
+      "no distraction"
+    ]
+  },
+  {
+    "category": "Lighting system of aircraft (airport)",
+    "question": "Lighting system of aircraft (airport) — Q1: What aircraft lighting systems are important at an airport, and what are they used for?",
+    "answer": "Important systems include navigation lights, landing/taxi lights, strobes, beacons, anti-collision/logos/wing lights, and position/anti-collision lighting, depending on the aircraft. They help the crew see and be seen, support taxi/landing/takeoff, and communicate status/intentions to ATC/ground personnel. Use is governed by airport/ATC/company procedures; some lights are used for specific phases or conditions.",
+    "focus": [
+      "navigation/landing/taxi/strobe/beacon/anti-collision",
+      "see and be seen",
+      "phase/condition use",
+      "ATC/ground procedures"
+    ]
+  },
+  {
+    "category": "Lighting system of aircraft (airport)",
+    "question": "Lighting system of aircraft (airport) — Q2: How do you check/use aircraft lighting before flight and on the ground?",
+    "answer": "Follow the pre-flight/walk-around and company SOP: check the required lights for operation and inoperability, handle any MEL/dispatch limitations, and use lights on/off as required for taxi, takeoff, landing and ground movement. Coordinate with ATC/ground/ground handling, use landing/taxi lights only where appropriate/proper, and report defects. Ensure cabin/ground lighting and emergency lighting requirements are also met.",
+    "focus": [
+      "pre-flight/walk-around",
+      "required lights/MEL",
+      "on/off by phase",
+      "ATC/ground coordination",
+      "report defects",
+      "emergency/cabin lighting"
+    ]
+  },
+  {
+    "category": "Lighting system of aircraft (airport)",
+    "question": "Lighting system of aircraft (airport) — Q3: What are the risks and procedures in low visibility/night operations?",
+    "answer": "Low visibility/night increases reliance on lighting, contrast, ATC/ground guidance and visual references; glare, poor markings, ground vehicles and weather can create confusion or collision risk. Use the approved low-vis/landing/taxi procedures, appropriate lights, ATC/light-gun/ground guidance, stabilized approach/minima and visual references. If lights fail or are inoperative, follow MEL/dispatch/company rules; do not compromise safety. Maintain situational awareness and communicate.",
+    "focus": [
+      "low-vis/night reliance on lights/contrast",
+      "glare/ground vehicles",
+      "approved procedures/guidance",
+      "minima/visual references",
+      "MEL/dispatch",
+      "communication"
+    ]
+  },
+  {
+    "category": "Defect items (CDL — Configuration Deviation List)",
+    "question": "Defect items (CDL — Configuration Deviation List) — Q1: What is a Configuration Deviation List (CDL) and what does it cover?",
+    "answer": "A CDL is a company/type-approved list of non-structural aircraft configuration items or parts that may be missing at the commencement of a flight, together with any associated operating limitations and performance corrections. It is distinct from the MEL and other maintenance/deferral documents. It is used when an approved non-essential part is missing, and the operator must ensure the aircraft can be dispatched and operated within the CDL/company/regulatory requirements.",
+    "focus": [
+      "configuration deviation list",
+      "non-structural/missing parts",
+      "limitations/performance corrections",
+      "distinct from MEL",
+      "dispatch/approval"
+    ]
+  },
+  {
+    "category": "Defect items (CDL — Configuration Deviation List)",
+    "question": "Defect items (CDL — Configuration Deviation List) — Q2: How do you use a CDL item before flight?",
+    "answer": "Confirm the missing item is covered by an approved CDL/company dispatch document, review the associated limitations/performance corrections, and ensure the load sheet/weight-and-balance, crew briefing and dispatch/operations information reflect the deviation. Check with maintenance/dispatch as required, and do not dispatch if the item is not covered, the limitations cannot be met, or the situation is unclear. The CDL is not a general MEL substitute.",
+    "focus": [
+      "approved CDL/dispatch document",
+      "limitations/performance corrections",
+      "load sheet/W&B",
+      "brief crew",
+      "maintenance/dispatch",
+      "no dispatch if unclear"
+    ]
+  },
+  {
+    "category": "Defect items (CDL — Configuration Deviation List)",
+    "question": "Defect items (CDL — Configuration Deviation List) — Q3: What are the operational risks and limits of CDL items?",
+    "answer": "CDL items can affect performance, handling, systems, structures, passenger/cargo acceptance or operational approvals; they may have rectification intervals or restrictions. They must be managed within the approved list and company/regulatory limits, and defects/deferred items should be tracked/reported. The crew should be aware of any handling/performance implications and monitor as required. CDL items do not automatically make an aircraft airworthy or dispatchable; the full approval and dispatch process applies.",
+    "focus": [
+      "performance/handling/systems/structural effects",
+      "passenger/cargo/approval limits",
+      "rectification intervals",
+      "track/report",
+      "not automatic airworthiness/dispatch"
+    ]
+  },
+  {
+    "category": "Low-altitude go-around",
+    "question": "Low-altitude go-around — Q1: What is a low-altitude go-around, and when is it required?",
+    "answer": "A low-altitude go-around is a go-around initiated at low altitude, such as during roundout, threshold crossing or near minima, often because the approach is unstable, weather/obstacles/traffic require it, or the aircraft/configuration/performance is not suitable. It must be executed promptly and decisively; the crew should not continue an approach that no longer meets the stabilized/approved criteria. The exact triggers and technique come from the company SOP/FCOM/approach procedure.",
+    "focus": [
+      "low altitude/roundout/threshold/minima",
+      "unstable/weather/obstacles/traffic/performance",
+      "prompt/decisive",
+      "do not continue",
+      "SOP/FCOM"
+    ]
+  },
+  {
+    "category": "Low-altitude go-around",
+    "question": "Low-altitude go-around — Q2: What are the immediate flight crew actions?",
+    "answer": "Apply power and establish the go-around flight path; advance/configure per the go-around checklist (gear/flaps as required); be mindful of obstacles, terrain and traffic; establish a safe climb/escape path; communicate with ATC and the cabin as appropriate; complete the go-around/approach and then decide on a second approach, hold or alternate. Monitor flight path, energy and configuration; do not delay the decision until the flare/lowest altitude. Use automation/manual flying per SOP.",
+    "focus": [
+      "power/flight path",
+      "configuration/checklist",
+      "obstacles/terrain/traffic",
+      "ATC/cabin",
+      "complete and re-plan",
+      "monitor/energy",
+      "no delay until flare"
+    ]
+  },
+  {
+    "category": "Low-altitude go-around",
+    "question": "Low-altitude go-around — Q3: How do training, CRM and planning support low-altitude go-arounds?",
+    "answer": "Use stabilized-approach criteria and a clear go-around policy, brief the go-around/escape path and roles, and practice callouts/CRM in training. Plan for weather, obstacles, runway/terrain, aircraft performance and fuel; be ready for a second attempt or alternate. Simulator/line-oriented training and debriefs help reinforce prompt, coordinated go-arounds. The goal is a safe, timely decision and execution, not continuing an unstable approach.",
+    "focus": [
+      "stabilized criteria/go-around policy",
+      "briefing/roles/callouts",
+      "planning weather/obstacles/performance/fuel",
+      "sim/LOFT/debrief",
+      "safe timely decision"
+    ]
+  },
+  {
+    "category": "Ramp inspection",
+    "question": "Ramp inspection — Q1: What is a ramp inspection, and why is it important?",
+    "answer": "A ramp inspection is an inspection of the aircraft/ramp area by company, regulatory or other authorized personnel for safety, security, airworthiness and operational compliance. It may cover the aircraft exterior, doors, floors, cargo, landing gear, lighting, fluids/leaks, ground equipment, FOD, markings and procedures. It helps identify defects/security issues before they become problems and supports safe, compliant operations.",
+    "focus": [
+      "safety/security/airworthiness/compliance",
+      "aircraft/ramp area",
+      "exterior/doors/cargo/gear/lighting/FOD",
+      "defects/security",
+      "before problems"
+    ]
+  },
+  {
+    "category": "Ramp inspection",
+    "question": "Ramp inspection — Q2: What would you check or do as a pilot or ramp crew member?",
+    "answer": "Follow the applicable checklist/SOP: inspect the aircraft exterior, doors, floors, cargo/hold, landing gear, lights, fluids/leaks, damage, security, ground equipment and markings as relevant. Look for FOD, unauthorized items/vehicles/people, and unsafe conditions. Report defects/deferred items/security issues through the proper channel; do not touch or operate unsafe/unknown equipment; coordinate with maintenance/ops/security. Keep the ramp organized and follow airport/ground procedures.",
+    "focus": [
+      "checklist/SOP",
+      "exterior/doors/floors/cargo/gear/lights/fluids",
+      "FOD/unauthorized items/security",
+      "report defects",
+      "do not touch unsafe",
+      "coordinate"
+    ]
+  },
+  {
+    "category": "Ramp inspection",
+    "question": "Ramp inspection — Q3: How do you handle a discrepancy or an inspector finding?",
+    "answer": "Make the area safe/stop the task if needed, and report the finding to maintenance/operations/the inspector promptly. Document what was found, the location and any immediate action. Determine airworthiness/security/dispatch impact with the responsible engineers/ops, and follow MRB/MEL/CDL/company requirements. Do not dispatch or continue an unsafe operation until the issue is resolved/approved; support a debrief/safety report and corrective action.",
+    "focus": [
+      "make safe/stop if needed",
+      "report/document",
+      "determine airworthiness/security/dispatch impact",
+      "MRB/MEL/CDL/company",
+      "no dispatch until resolved",
+      "debrief"
+    ]
+  },
+  {
+    "category": "Low-level go-around, tail strike",
+    "question": "Low-level go-around, tail strike — Q1: What is a low-level go-around/tail-strike risk?",
+    "answer": "A low-level go-around or landing can involve high thrust, high pitch/tail-clearance demands and low height above the runway, creating a tail-strike risk if the aircraft is pitched too high, configured incorrectly, overweight, or the runway/tail clearance is marginal. A tail strike can damage the fuselage/antique/landing gear systems and may require inspection/repair. The risk is managed by correct energy/configuration/pitch, tail-clearance data, stabilized approach and prompt go-around/avoidance.",
+    "focus": [
+      "low altitude/high thrust/pitch/tail clearance",
+      "configuration/weight/runway/tail height",
+      "damage/structural/systems",
+      "prevention through energy/pitch/data"
+    ]
+  },
+  {
+    "category": "Low-level go-around, tail strike",
+    "question": "Low-level go-around, tail strike — Q2: How do you prevent or manage a tail-strike situation?",
+    "answer": "Use a stabilized approach, correct energy, configuration and pitch/rotation, and respect tail-clearance/landing data; avoid excessive pitch/thrust and unnecessary low-altitude maneuvers. If the approach is unstable or the go-around is needed at low altitude, execute it promptly and monitor tail clearance/obstacles. If a tail strike occurs or is suspected, stop/secure the aircraft, do not continue, assess damage with maintenance, notify the company/inspector, and follow evacuation/inspection/dispatch SOPs. Do not depart until approved.",
+    "focus": [
+      "stabilized approach/energy/configuration/pitch",
+      "tail-clearance/landing data",
+      "prompt go-around",
+      "if suspected stop/secure/assess",
+      "notify/maintenance",
+      "no departure until approved"
+    ]
+  },
+  {
+    "category": "Low-level go-around, tail strike",
+    "question": "Low-level go-around, tail strike — Q3: What training/CRM/planning supports prevention and recovery?",
+    "answer": "Know the aircraft's tail-strike/landing data, low-altitude go-around/energy management, and airport/runway/terrain factors. Use CRM/callouts and crew coordination, brief the escape/go-around plan, and practice in simulator/line-oriented training. Report/debrief events and near-misses, and support maintenance/damage assessment and corrective action. Safety reporting and a culture of speaking up are important.",
+    "focus": [
+      "tail-strike/landing data",
+      "energy/low-altitude go-around",
+      "airport/runway/terrain",
+      "CRM/callouts",
+      "sim/LOFT",
+      "report/debrief",
+      "corrective action"
+    ]
+  },
+  {
+    "category": "Runway inspection cause intrusion — CRM process to deal with it?",
+    "question": "Runway inspection cause intrusion — CRM process to deal with it? — Q1: What is a runway intrusion, and why is it critical?",
+    "answer": "A runway intrusion is an unauthorized presence of a vehicle, person, animal or object on a runway/approach/landing area, or a breach of runway clearance/protection. It creates a collision/mid-air/aircraft-on-ground risk and must be treated as an immediate safety event. ATC, runway clearance, ground/visual inspection and flight crew actions all matter; the priority is to avoid the intrusion and coordinate the response.",
+    "focus": [
+      "unauthorized vehicle/person/object/animal",
+      "runway/approach/protection",
+      "collision risk",
+      "immediate safety",
+      "ATC/ground/visual"
+    ]
+  },
+  {
+    "category": "Runway inspection cause intrusion — CRM process to deal with it?",
+    "question": "Runway inspection cause intrusion — CRM process to deal with it? — Q2: How do you deal with an intrusion during approach or landing?",
+    "answer": "Aviate, navigate and communicate. If an intrusion/unsafe condition is detected, be prepared to go around, hold, or land-and-stop as directed by ATC/the situation; do not land into an active/unsafe runway. Monitor ATC/visibility/runway, announce intentions, brief the cabin if needed, and manage fuel/weather/alternates. After the event, report/coordinate with ATC/security/inspection and support the investigation/near-miss process. Follow company/regulatory SOP and ATC instructions.",
+    "focus": [
+      "aviate/navigate/communicate",
+      "go around/hold/land-and-stop as required",
+      "no landing into unsafe runway",
+      "ATC/cabin/fuel/alternates",
+      "report/investigate"
+    ]
+  },
+  {
+    "category": "Runway inspection cause intrusion — CRM process to deal with it?",
+    "question": "Runway inspection cause intrusion — CRM process to deal with it? — Q3: How does CRM and the company/operational process help?",
+    "answer": "CRM promotes clear command, communication, challenge/assertion, workload management and situational awareness. Crews should speak up about observed intrusions/unsafe conditions, coordinate with ATC/ground, and avoid plan continuation pressure. The company should support runway/FOD inspections, safety reporting, training/drills, SOPs and a just culture; near-misses/incursions should be reported and analyzed to improve procedures. “See something, say something” and timely escalation are key.",
+    "focus": [
+      "CRM/command/communication/challenge",
+      "ATC/ground coordination",
+      "no plan continuation",
+      "runway/FOD inspection/safety reporting",
+      "training/drills",
+      "just culture"
+    ]
+  },
+  {
+    "category": "Runway incursion / after overshooting — fuel on board, alternate or another approach?",
+    "question": "Runway incursion / after overshooting — fuel on board, alternate or another approach? — Q1: How do you inform/query ATC about a runway incursion?",
+    "answer": "Use clear, concise phraseology: state that a runway incursion/occupied runway is present, give your position/intention, the runway/intersection involved, and what you need (e.g., go-around, hold, alternate, or landing clearance when safe). If the situation is immediate/urgent, use the appropriate urgency/priority call and follow ATC instructions. Provide updated position/state as required, keep monitoring, and do not assume a clearance until received. Coordinate with the cabin/company if the situation affects passengers/fuel.",
+    "focus": [
+      "clear phraseology",
+      "position/intention/runway",
+      "what you need",
+      "urgency if immediate",
+      "follow ATC",
+      "no assumed clearance",
+      "update/coordinate"
+    ]
+  },
+  {
+    "category": "Runway incursion / after overshooting — fuel on board, alternate or another approach?",
+    "question": "Runway incursion / after overshooting — fuel on board, alternate or another approach? — Q2: What do you do if you overshoot or land long?",
+    "answer": "For an approach overshoot/go-around, execute the go-around, stabilize, and re-plan the approach/alternate/holding; assess fuel and weather. If the aircraft has landed long/overshot the runway, stop as far as possible, avoid reversing/unsafe brake use, assess damage/fuel/heat/fire, and coordinate emergency services/ATC; evacuate if required. Follow the QRH/company SOP; do not attempt unsafe restart/reversal or continue an unsafe flight. If the question is about an approach overshoot before landing, treat it as a go-around/re-planning decision, not a runway overrun.",
+    "focus": [
+      "go-around/stabilize/re-plan",
+      "if landed long stop as far as possible/avoid unsafe reversal",
+      "assess damage/fuel/heat/fire",
+      "emergency services/ATC",
+      "evacuate if needed",
+      "QRH/SOP"
+    ]
+  },
+  {
+    "category": "Runway incursion / after overshooting — fuel on board, alternate or another approach?",
+    "question": "Runway incursion / after overshooting — fuel on board, alternate or another approach? — Q3: How do you decide between an alternate and another approach based on fuel on board?",
+    "answer": "Assess fuel on board, required reserves, alternate/holding/diversion fuel, weather, runway/terrain, aircraft performance and company/ATC constraints. If fuel is adequate and the current/alternate option is safe, a second approach or alternate may be possible; if fuel is limiting, choose the nearest suitable alternate/route or a safe holding/divert plan, and coordinate with ATC/dispatch. Do not gamble with fuel or continue an unsafe approach; use fuel planning/ETOPS/ENROUTE rules where applicable. Document/debrief and follow company/regulatory requirements.",
+    "focus": [
+      "fuel on board/reserves/alternate/holding/diversion",
+      "weather/runway/terrain/performance",
+      "ATC/dispatch",
+      "nearest suitable/safe",
+      "no fuel gamble",
+      "document/debrief"
+    ]
+  },
+  {
+    "category": "Side stick / control column cockpit — advantages and disadvantages",
+    "question": "Side stick / control column cockpit — advantages and disadvantages — Q1: What is the difference between a side stick and a control column?",
+    "answer": "A side stick is a hand controller usually located at the pilot's station; on many aircraft it is not directly mechanically coupled to the other pilot's controls, and it may have takeover buttons. A control column (yoke/stick) is a conventional control that often provides a direct mechanical link/shared feedback between the pilot and the flight controls. Both control the flight controls, but the feel, feedback, space and takeover/annunciation characteristics differ. The exact design is type-specific.",
+    "focus": [
+      "side stick hand controller",
+      "often no direct mechanical coupling",
+      "takeover buttons",
+      "control column/yoke",
+      "mechanical link/shared feedback",
+      "type-specific"
+    ]
+  },
+  {
+    "category": "Side stick / control column cockpit — advantages and disadvantages",
+    "question": "Side stick / control column cockpit — advantages and disadvantages — Q2: What are the advantages and disadvantages of each?",
+    "answer": "A side stick can reduce cockpit space/workload, integrate well with automation and provide clear takeover logic, but it may give less direct tactile feedback and no direct coupling to the other pilot, requiring annunciation/CRM to avoid confusion. A control column can provide familiar tactile/shared feedback and a direct mechanical path, but may take more space/weight and involve more mechanical loads. The right choice depends on the aircraft design, company SOP, training and operational requirements; neither is universally better.",
+    "focus": [
+      "side stick: space/workload/automation/takeover",
+      "less direct feedback/other pilot",
+      "confusion/annunciation. Column: familiar/tactile/shared",
+      "space/weight/mechanical loads",
+      "type/company/SOP"
+    ]
+  },
+  {
+    "category": "Side stick / control column cockpit — advantages and disadvantages",
+    "question": "Side stick / control column cockpit — advantages and disadvantages — Q3: How do you manage CRM and transition with a side stick/control column?",
+    "answer": "Use agreed callouts and SOPs for side-stick/takeover, avoid simultaneous inputs, and monitor the other pilot's actions/attitude. Announce control changes and use clear “your/your”/handover language where applicable; be aware that some designs do not provide direct force feedback. In an emergency, follow the type/company SOP and the most appropriate control; do not let design differences delay action. Training and type-specific knowledge are essential.",
+    "focus": [
+      "callouts/SOP",
+      "avoid simultaneous inputs",
+      "announce/takeover",
+      "monitor/other pilot",
+      "no direct feedback in some designs",
+      "emergency/type SOP",
+      "training"
+    ]
+  },
+  {
+    "category": "Computerization tendency is a trend — comment",
+    "question": "Computerization tendency is a trend — comment — Q1: What does the “computerization tendency” mean in aviation?",
+    "answer": "It refers to the continuing increase in computers/automation in aircraft, avionics, cockpit/cabin systems and operations. Automation can improve precision, consistency, efficiency and safety, but it also changes the pilot's role and introduces risks such as complacency, mode/activation confusion, degraded manual skills and over-reliance. The trend is likely to continue, so management of automation and human factors is as important as the technology itself.",
+    "focus": [
+      "more computers/automation",
+      "benefits precision/consistency/efficiency",
+      "risks complacency/mode confusion/skill degradation/over-reliance",
+      "continued trend"
+    ]
+  },
+  {
+    "category": "Computerization tendency is a trend — comment",
+    "question": "Computerization tendency is a trend — comment — Q2: What are the benefits and risks of increased computerization?",
+    "answer": "Benefits include accurate/nrepeatable calculations, automation of routine tasks, improved monitoring/guidance and efficiency. Risks include automation complacency, mode confusion, over-reliance, degraded manual flying/communication, system failures/cyber vulnerabilities, and changed workload/situation awareness. The key is to use automation appropriately, monitor/verify, maintain skills, and have procedures/training for failures and unexpected behavior.",
+    "focus": [
+      "benefits: precision/routine/guidance/efficiency. risks: complacency/mode confusion/over-reliance/skill degradation/failures/cyber",
+      "monitor/maintain skills"
+    ]
+  },
+  {
+    "category": "Computerization tendency is a trend — comment",
+    "question": "Computerization tendency is a trend — comment — Q3: How should pilots and operators manage the computerization trend?",
+    "answer": "Use automation as an aid, not as an autopilot for thinking; follow SOPs, monitor modes/inputs/parameters, verify responses, and maintain manual flying/communication skills. Train for automation failures/unexpected modes, human factors/cybersecurity, and integrated scenarios; use data/safety reporting to improve. Encourage a balanced culture where automation is welcomed but challenged/understood, and where pilots are not afraid or over-reliant on it.",
+    "focus": [
+      "automation as aid",
+      "monitor/verify",
+      "manual/communication skills",
+      "failure/unexpected mode training",
+      "human factors/cyber",
+      "safety reporting",
+      "balanced culture"
+    ]
+  },
+  {
+    "category": "Authority inspection",
+    "question": "Authority inspectors check, certifications to show them?",
+    "answer": "Be prepared to show the documents the inspector/company/regulatory authority requests, which may include flight crew licenses/permits, type ratings, medical certificates, training/qualification records, company authorization/operating specifications, and aircraft documents such as registration, airworthiness/certification, load sheet/flight plan/crew list, plus security/access credentials as applicable. Show only what is required, follow the inspector's instructions, and do not hand over originals unless authorized/required. If a document is missing, expired or unclear, stop/ cooperate and notify the company/dispatch/maintenance promptly rather than concealing or guessing. Confidentiality and accuracy matter; answer factually and escalate through the proper channel.",
+    "focus": [
+      "required licenses/medical/type ratings/training/company authorization",
+      "aircraft/load/flight/security documents",
+      "show only required/no originals unless authorized",
+      "missing/expired -> stop/cooperate/notify",
+      "accuracy/confidentiality"
+    ]
+  },
+  {
+    "category": "Flight experience",
+    "question": "What if they ask you to check your flight experience? Where to find? Requirements?",
+    "answer": "I would be able to state my flight experience accurately: total hours, positions, aircraft types, route/environment experience, recent/relevant experience, and any limitations, using official records rather than memory alone. Sources include my personal logbook/records, company training/records management, crew records, flight planning/dispatch information, and the applicable regulatory/company requirements. Requirements depend on the license/rank, aircraft, operator and authority (for example recent experience, type ratings, line checks, training, runway/environment experience). If I lacked or were unsure about a requirement, I would say so, not claim experience I do not have, and discuss remediation/training with the company/authority. Honesty and accurate records are essential.",
+    "focus": [
+      "accurate total/position/type/environment/recent experience",
+      "official logbook/records/company/regulatory",
+      "requirements vary by license/rank/aircraft/operator",
+      "if lacking/unsure, say so",
+      "no claiming",
+      "remediation"
+    ]
+  },
+  {
+    "category": "Cabin crew cooperation and leadership",
+    "question": "Cabin crew cooperation and leadership — Q1: How do you promote cooperation with the cabin crew?",
+    "answer": "Through early joint briefings, clear roles/expectations, respectful communication, and sharing relevant operational information. Use the interphone/PTFE and company procedures, listen to cabin crew expertise, coordinate on doors/evacuation/passengers/cargo, and support joint training/drills. Avoid a command/control style; encourage CRM, challenge/assertion and mutual support. After events, debrief and address issues promptly so cooperation improves.",
+    "focus": [
+      "joint briefing/roles",
+      "respectful communication",
+      "share information",
+      "interphone/PTFE",
+      "listen/expertise",
+      "coordinate doors/evacuation",
+      "joint drills",
+      "CRM/debrief"
+    ]
+  },
+  {
+    "category": "Cabin crew cooperation and leadership",
+    "question": "Cabin crew cooperation and leadership — Q2: What leadership behaviors would you use in an emergency involving cabin crew?",
+    "answer": "Give clear, timely commands and a plan; delegate tasks based on competence; keep crew informed; prioritize safety and passengers; use cabin crew knowledge and authority where appropriate; maintain calm and accountability. Be decisive but not inflexible, and transition command if required. Ensure everyone knows their role, the status, and the next step; support crew and passengers, and account for people. After the event, debrief and recognize good performance/learning.",
+    "focus": [
+      "clear commands/plan",
+      "delegate/competence",
+      "keep informed",
+      "prioritize safety/passengers",
+      "use crew expertise",
+      "transition if needed",
+      "accountability",
+      "debrief/recognize"
+    ]
+  },
+  {
+    "category": "Cabin crew cooperation and leadership",
+    "question": "Cabin crew cooperation and leadership — Q3: How do you handle disagreement or performance issues with cabin crew?",
+    "answer": "Address the issue promptly and privately where appropriate, focusing on safety, SOP and the situation rather than blame. Use assertive/CRM communication, listen, clarify expectations, and escalate to company/resources if needed. Document/report if required, and support training/coaching or a formal process. After the event, debrief and agree corrective actions; maintain a professional, just culture. The priority is safe operations and a working team.",
+    "focus": [
+      "prompt/private",
+      "safety/SOP not blame",
+      "assertive/CRM listening",
+      "escalate/company resources",
+      "document/report if required",
+      "training/coaching",
+      "just culture/debrief"
+    ]
+  },
+  {
+    "category": "How does HUD help reduce landing minimum? Any other equipment can lower it?",
+    "question": "How does HUD help reduce landing minimum? Any other equipment can lower it? — Q1: How does a HUD help reduce the landing minimum?",
+    "answer": "A head-up display projects flight path/attitude/airspeed/altitude/flight data onto a transparent screen, reducing head-down time and improving situational awareness/visual reference, especially in low visibility/night. It can help pilots see/guide the aircraft and support approach/landing, and with approved equipment/qualification it may support lower minima/landing credit. It is an aid, not a substitute for the required visual references/approval; exact minima/landing credit depend on the aircraft/equipment/company/regulatory approval.",
+    "focus": [
+      "HUD displays data/ reduces head-down",
+      "situational awareness/visual reference",
+      "low visibility/night",
+      "may support lower minima/landing credit",
+      "approved/qualified",
+      "not a substitute for references"
+    ]
+  },
+  {
+    "category": "How does HUD help reduce landing minimum? Any other equipment can lower it?",
+    "question": "How does HUD help reduce landing minimum? Any other equipment can lower it? — Q2: What other equipment can lower minima or support landing?",
+    "answer": "Examples include enhanced vision systems (EVS), synthetic vision, autopilot/autoland, radar altimeter, runway status lights, RVR/visibility sensors, and approved CAT III/IIIb/IIIc approach/landing equipment, depending on the aircraft/company/authority. The key is approval, qualification and integration with the approach/landing minima; not every equipment item lowers minima. Use the approved combination and follow SOP; if equipment/conditions degrade, go around/use the approved alternate.",
+    "focus": [
+      "EVS/synthetic vision/autopilot/autoland/radar altimeter/runway status/RVR/sensors",
+      "CAT III/IIIb/IIIc approval",
+      "equipment/company/authority",
+      "not every item lowers minima",
+      "degrade -> go around"
+    ]
+  },
+  {
+    "category": "How does HUD help reduce landing minimum? Any other equipment can lower it?",
+    "question": "How does HUD help reduce landing minimum? Any other equipment can lower it? — Q3: What are the limits/risks of HUD/other low-visibility equipment?",
+    "answer": "These systems are aids; they do not replace required visual references, pilot qualification or approved minima. Risks include power/lighting/equipment failure, mode/accuracy/calibration issues, weather/environment limits, and over-reliance/complacency. Monitor/verify, follow transition/disautomation/manual requirements, and go around if references/equipment/approvals are not met. Training and type/company procedures are essential.",
+    "focus": [
+      "aids not substitutes",
+      "failure/power/lighting/accuracy/calibration",
+      "weather/environment limits",
+      "over-reliance/complacency",
+      "monitor/transition/manual",
+      "go around/approved alternate",
+      "training"
+    ]
+  },
+  {
+    "category": "Complicated airport — what is your company policy operating there?",
+    "question": "Complicated airport — what is your company policy operating there? — Q1: What is a “complicated” or special airport, and why does it need special policy?",
+    "answer": "A complicated/special airport may have challenging terrain, weather, runway/approach geometry, obstacles, communications/lighting, noise/security, altitude/performance or operational constraints. It may require special airport/route procedures, briefings, crew/equipment qualifications, minima/alternate planning and coordination with ATC/ground. The company/regulatory rules define what is permitted and what additional planning/training is required.",
+    "focus": [
+      "terrain/weather/runway/approach/obstacles/comms/lighting/security/performance",
+      "special procedures/briefings",
+      "qualifications/minima/alternates",
+      "ATC/ground coordination",
+      "regulatory/company limits"
+    ]
+  },
+  {
+    "category": "Complicated airport — what is your company policy operating there?",
+    "question": "Complicated airport — what is your company policy operating there? — Q2: How would you prepare to operate into a complicated airport?",
+    "answer": "Review the company special airport/route manual, charts/approach/landing data, weather/NOTAMs, fuel/alternate/holding, crew/equipment qualifications, and any special approvals. Brief CRM/roles, go-around/escape paths, and coordination with dispatch/ATC/ground. Use checklists/SOPs, ensure documents/approvals are current, and plan for a second attempt/alternate. If anything is unclear or outside approved limits, resolve it before departure.",
+    "focus": [
+      "company special airport/route manual",
+      "charts/approach/landing data/weather/NOTAMs",
+      "fuel/alternate/holding",
+      "qualifications/approvals",
+      "CRM/briefing/go-around",
+      "resolve/unclear before departure"
+    ]
+  },
+  {
+    "category": "Complicated airport — what is your company policy operating there?",
+    "question": "Complicated airport — what is your company policy operating there? — Q3: What if conditions deteriorate or the airport becomes unclear/unsafe?",
+    "answer": "Apply the stabilized approach/minima/go-around policy, use ATC/company/regulatory guidance, and be willing to hold/divert/return or abandon the approach. Prioritize safety and the approved/qualified limits; do not operate outside them. Coordinate fuel/alternates/weather and inform passengers/crew as appropriate. After the event, report/debrief and support corrective action; the decision should be timely and documented where required.",
+    "focus": [
+      "stabilized/minima/go-around",
+      "ATC/company/regulatory guidance",
+      "hold/divert/return/abandon",
+      "approved/qualified limits",
+      "fuel/alternates",
+      "report/debrief"
+    ]
+  },
+  {
+    "category": "EPGS — functions in operation in a complicated airport / risks when going around",
+    "question": "EPGS — functions in operation in a complicated airport / risks when going around — Q1: What is EPGS (Electrical Power Generation System) and what does it do?",
+    "answer": "EPGS is the aircraft's electrical power generation system, typically including engine-driven generators, APU/ground power, transformers/rectifiers, buses, batteries and associated controls/protection. It supplies electrical power for avionics, navigation/communications, controls/lighting, cargo/ground support and other essential/useful loads. In complex operations, reliable/redundant power supports instruments, automation, communications and emergency systems.",
+    "focus": [
+      "electrical power generation",
+      "generators/APU/ground power",
+      "buses/transformers/batteries",
+      "avionics/comms/controls/lighting/cargo",
+      "redundancy/reliable power"
+    ]
+  },
+  {
+    "category": "EPGS — functions in operation in a complicated airport / risks when going around",
+    "question": "EPGS — functions in operation in a complicated airport / risks when going around — Q2: How does EPGS help operation at a complicated airport?",
+    "answer": "Reliable electrical power is needed for navigation/communications, autopilot/automation, EFIS/weather, lighting, cargo/ground support and go-around/holding loads. At a complicated airport, you may need extended holding, a go-around, a diversion or extra systems; redundant generators/APU/essential buses/battery/RAT (as applicable) help maintain critical loads. Good electrical planning/load management and awareness of generator/APU status support a safe go-around, holding or diversion.",
+    "focus": [
+      "reliable/redundant power for nav/comms/automation/EFIS/lighting/loads",
+      "go-around/holding/diversion",
+      "generators/APU/essential buses/battery/RAT",
+      "load management/status awareness"
+    ]
+  },
+  {
+    "category": "EPGS — functions in operation in a complicated airport / risks when going around",
+    "question": "EPGS — functions in operation in a complicated airport / risks when going around — Q3: What are the risks when going around, and what would you do?",
+    "answer": "Risks include generator/APU failure, essential-bus loss, overloading, APU/electrical limitations, battery/RAT limits, and loss of avionics/communications/lighting during a go-around or high-demand phase. I would identify/confirm the source and condition, use alternate generators/APU/essential bus/battery/RAT as appropriate, shed non-essential loads, and follow the QRH/SOP. I would declare/coordinate with ATC/company, prepare for a safe landing/holding/divert, and involve maintenance. Do not rely on a single power source; if electrical power is lost/unreliable, prioritize essential systems and a safe landing/divert.",
+    "focus": [
+      "generator/APU/essential bus/overload/APU/battery/RAT limits",
+      "identify/alternate/shed loads",
+      "QRH/SOP",
+      "declare/coordinate",
+      "safe landing/holding/divert",
+      "maintenance",
+      "no single-source reliance"
+    ]
+  },
+  {
+    "category": "Low visibility influence taxi",
+    "question": "Low visibility influence taxi — Q1: How does low visibility affect taxiing?",
+    "answer": "Low visibility reduces contrast/see-ahead for taxiway/runway markings, lights, vehicles/pedestrians and terrain; it increases the risk of wrong taxiway/runway, incursion, FOD/obstacle, uneven/slippery surfaces and loss of situational awareness. It also affects ground/ATC visibility and communication. Low-visibility taxi procedures, visual/ground guidance, speed/braking and crew coordination become more important.",
+    "focus": [
+      "reduced contrast/see-ahead",
+      "wrong taxiway/runway/incursion",
+      "FOD/obstacles/uneven/slippery",
+      "ground/ATC visibility",
+      "low-vis procedures/coordination"
+    ]
+  },
+  {
+    "category": "Low visibility influence taxi",
+    "question": "Low visibility influence taxi — Q2: What procedures/equipment/guidance would you use?",
+    "answer": "Use the company low-visibility taxi procedure, ATC/ground guidance/wands or computed routes where available, and required taxiway/runway/edge/guard lights. Review the route/NOTAMs/visibility/RVR, brief the crew, maintain communication, monitor crossings/intersections, and use appropriate speed/braking. Do not rely on memory; if guidance/visual references are unclear, stop/ask/hold. Some aircraft may have automatic taxi/guidance, but the crew remains responsible.",
+    "focus": [
+      "low-vis taxi SOP",
+      "ATC/ground guidance/wands/computed routes",
+      "lights/route/NOTAMs/visibility",
+      "brief/communicate/monitor crossings",
+      "stop/ask if unclear",
+      "automatic taxi aid only"
+    ]
+  },
+  {
+    "category": "Low visibility influence taxi",
+    "question": "Low visibility influence taxi — Q3: What are the main risks and how do you mitigate them?",
+    "answer": "Risks include runway/taxiway incursion, wrong route, collision with vehicles/pedestrians/objects, loss of visual reference, slippery/uneven surfaces, and fatigue/glare. Mitigate with SOP/ground guidance, clear communication/confirmations, appropriate speed/braking, crew coordination, alerting/spotting where required, and prompt stop/report if uncertain. Report near-misses/norms and support training/procurement of low-vis aids. Safety and mutual awareness are key.",
+    "focus": [
+      "incursion/wrong route/collision/loss of reference/slippery/glare/fatigue",
+      "SOP/guidance/communication/confirmations",
+      "speed/braking/coordination",
+      "stop/report if uncertain",
+      "report/near-miss/training"
+    ]
+  }
+]
