@@ -453,8 +453,8 @@ async function startRecognition(){
     if(savedBlob.size){
      lastRecordingBlob=savedBlob;lastRecordingMode=sessionMode;
      if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(savedBlob);
-     $("replayBtn").disabled=false;$("opiReplayBtn").disabled=false;
-     $("retryTranscribeBtn").disabled=false;$("opiRetryTranscribeBtn").disabled=false;
+     const replayButton=$(sessionMode==="opi"?"opiReplayBtn":"replayBtn");if(replayButton)replayButton.disabled=false;
+     const retryButton=$(sessionMode==="opi"?"opiRetryTranscribeBtn":"retryTranscribeBtn");if(retryButton)retryButton.disabled=false;
     }
    }
    await runTranscription(savedBlob,sessionMode);
