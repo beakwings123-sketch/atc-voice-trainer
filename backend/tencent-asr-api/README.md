@@ -1,62 +1,74 @@
-# ATC Voice Trainer — Tencent Cloud ASR API
+# ATC Voice Trainer — Tencent Cloud ASR Web Function
 
-This folder contains a server-side proxy for Tencent Cloud's **Recording File Recognition Flash Version** API. It is designed for post-recording transcription: the browser uploads a WAV file, the function forwards the audio to Tencent ASR, and returns the transcript to the existing ATC / OPI scoring code.
+This folder contains the server-side proxy for Tencent Cloud's **Recording File Recognition Flash Version** API. The browser uploads a WAV file to this Web Function, the function forwards it to Tencent ASR, and returns the transcript to the existing ATC / OPI scoring code.
 
-## Why this API
+## Architecture
 
-- English engine: `16k_en`
-- Synchronous response
-- WAV input
-- Tencent Cloud credentials stay on the server
-- No audio is written to disk or stored by this function
+- Runtime: Tencent Cloud SCF Web Function, Node.js 20.19
+- HTTP interface: SCF Function URL (HTTPS)
+- Request: raw mono 16 kHz WAV body
+- Tencent engine: `16k_en`
+- No npm dependencies are required.
+- Tencent Cloud credentials stay server-side.
+- This function does not write audio to disk or persist recordings.
 
-Official API: https://cloud.tencent.com/document/api/1093/52097
+## Environment variables
 
-## Function environment variables
-
-Configure these in the Tencent Cloud Function console. Never put their values in GitHub or in the browser.
+Configure all five variables in the Tencent Cloud SCF console. Never commit their values to GitHub or put Tencent credentials in the browser.
 
 | Variable | Purpose |
 |---|---|
 | `TENCENT_APP_ID` | Tencent Cloud ASR AppID |
-| `TENCENT_SECRET_ID` | ASR API SecretId |
-| `TENCENT_SECRET_KEY` | ASR API SecretKey |
+| `TENCENT_SECRET_ID` | API SecretId |
+| `TENCENT_SECRET_KEY` | API SecretKey |
 | `ATC_API_TOKEN` | A separate long random token used by the training app |
 | `ALLOWED_ORIGINS` | Exact website origin(s), comma-separated; e.g. `https://beakwings123-sketch.github.io` |
 
-Use a dedicated Tencent Cloud API key with only the permissions needed for ASR where the console supports service-level permissions. Do not reuse a general-purpose key.
+Use a dedicated Tencent Cloud API key with only the permissions needed for ASR where the console supports service-level permissions.
 
-## Deploy
+## Deploy to Tencent Cloud
 
-1. In Tencent Cloud, enable Speech Recognition (ASR) and confirm the Flash Recording File Recognition service is available.
-2. Create a standard Cloud Function using a currently supported Node.js runtime (prefer Node.js 20.x or newer supported by the console).
-3. Upload this folder's contents as the function code. Set the handler to `index.main_handler`.
-4. Add the environment variables above.
-5. Add an HTTP trigger with POST and OPTIONS support, and enable binary/body base64 delivery if the trigger offers that option.
-6. Set a function timeout of at least 60 seconds and memory of at least 256 MB.
-7. Test with a short WAV file before connecting the browser app.
+1. In the SCF console, choose a mainland China region suitable for your users. Shanghai is a reasonable starting choice for Shandong-based use; use another mainland region if that is closer to your users.
+2. Create a function from scratch and select **Web Function** (not Event Function).
+3. Choose **Node.js 20.19** as the runtime.
+4. Upload this folder as a ZIP package. The ZIP root must contain `index.js`, `package.json`, and the executable `scf_bootstrap` file.
+5. Set the function timeout to at least 60 seconds and memory to at least 256 MB.
+6. Add the five environment variables above.
+7. Create/enable a public **Function URL** for the default version/alias. Choose **Open** authorization because the browser calls it directly; the application-level `X-ATC-Token` is checked by the function. Do not enable CAM authorization unless you also build CAM request signing into the browser.
+8. Enable CORS for the exact origin `https://beakwings123-sketch.github.io`, methods `POST` and `OPTIONS`, and headers `Content-Type` and `X-ATC-Token`. The server also returns the corresponding CORS headers and rejects unlisted origins.
+9. Deploy and copy the HTTPS Function URL.
 
-The function accepts a raw WAV request body and the `X-ATC-Token` header. It returns JSON:
+The `scf_bootstrap` file starts the Node.js server on `0.0.0.0:9000`, as required by SCF Web Functions. The function URL passes HTTP requests directly to the Web Function, allowing the WAV request body to arrive as binary data.
+
+## Connect the website
+
+Open ATC Voice Trainer → Settings → 08 / CLOUD TRANSCRIPTION.
+
+- API endpoint: paste the HTTPS Function URL.
+- App access token: paste the same value you configured as `ATC_API_TOKEN`.
+- Save settings.
+
+Do not enter SecretId or SecretKey in the website.
+
+## Request and response
+
+The browser sends the WAV bytes as the raw POST body:
+
+- `Content-Type: audio/wav`
+- `X-ATC-Token: <your app token>`
+
+Successful response:
 
 ```json
 { "success": true, "transcript": "..." }
 ```
 
-## Security and limits
+The upload body is limited to 6 MB. The browser should convert recordings to mono 16 kHz PCM WAV before upload.
 
-- The function rejects requests without the private app token and rejects origins not listed in `ALLOWED_ORIGINS`.
-- CORS is not authentication. Keep `ATC_API_TOKEN` private and configure rate limiting / request quotas at the HTTP trigger or API gateway if available.
-- The browser token is stored locally in the user's browser settings. It is not an ASR credential, but anyone who can use that browser profile can read it.
-- The upload body is limited to 6 MB. The front end should convert recordings to mono 16 kHz PCM WAV before upload.
-- No audio file is persisted by this code. Tencent's service handles the submitted audio for recognition; check your organization's rules before uploading operational or personal recordings.
+## Security and privacy
 
-## Test
-
-Use a short WAV file and send it as the raw request body:
-
-```bash
-curl -X POST "YOUR_FUNCTION_URL" \
-  -H "Content-Type: audio/wav" \
-  -H "X-ATC-Token: YOUR_ATC_API_TOKEN" \
-  --data-binary "@sample.wav"
-```
+- The public Function URL is protected by the separate `ATC_API_TOKEN`; do not share that token.
+- CORS is not authentication. The function validates both the token and allowed browser origin.
+- Configure SCF request quotas / rate controls where available and monitor invocation logs and costs.
+- The browser stores the app token locally in its browser settings. Anyone with access to that browser profile can read it.
+- This function does not write audio to disk. Tencent ASR processes the submitted audio for recognition. Follow company rules before uploading operational or personal recordings.
