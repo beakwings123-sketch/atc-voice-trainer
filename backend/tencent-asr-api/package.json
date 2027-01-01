@@ -1,0 +1,13 @@
+{
+  "name": "atc-voice-tencent-asr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serverless Tencent Cloud ASR proxy for ATC Voice Trainer",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
