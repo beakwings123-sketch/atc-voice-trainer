@@ -5,6 +5,7 @@ const crypto = require("node:crypto");
 const HOST = "asr.cloud.tencent.com";
 const PATH_PREFIX = "/asr/flash/v1/";
 const MAX_AUDIO_BYTES = 6 * 1024 * 1024;
+const requestLimits = new Map();
 
 function json(statusCode, payload, origin) {
   return {
@@ -14,7 +15,7 @@ function json(statusCode, payload, origin) {
       "cache-control": "no-store",
       "access-control-allow-origin": origin || "null",
       "access-control-allow-methods": "POST, OPTIONS",
-      "access-control-allow-headers": "Content-Type, X-ATC-Token",
+      "access-control-allow-headers": "Content-Type",
       "access-control-max-age": "600",
       "vary": "Origin"
     },
@@ -95,10 +96,24 @@ exports.main_handler = async (event) => {
   }
   if (method !== "POST") return json(405, { success: false, error: "Method not allowed." }, allowedOrigin);
 
-  const expectedToken = process.env.ATC_API_TOKEN || "";
-  const suppliedToken = getHeader(headers, "x-atc-token");
-  if (!timingSafeTokenMatch(expectedToken, suppliedToken)) {
-    return json(401, { success: false, error: "Invalid or missing ATC API token." }, allowedOrigin);
+  const clientAddress = (getHeader(headers, "x-forwarded-for").split(",")[0] || getHeader(headers, "x-real-ip") || "unknown").trim();
+  const now = Date.now();
+  const windowMs = 60 * 1000;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const limit = requestLimits.get(clientAddress) || [];
+  const recent = limit.filter(t => now - t < dayMs);
+  const perMinute = recent.filter(t => now - t < windowMs).length;
+  if (perMinute >= 10 || recent.length >= 100) {
+    requestLimits.set(clientAddress, recent);
+    return json(429, { success: false, error: "Too many transcription requests. Please wait before trying again." }, allowedOrigin);
+  }
+  recent.push(now);
+  requestLimits.set(clientAddress, recent);
+  if (requestLimits.size > 2000) {
+    for (const [key, times] of requestLimits) {
+      if (!times.some(t => now - t < dayMs)) requestLimits.delete(key);
+      if (requestLimits.size <= 1500) break;
+    }
   }
 
   const appId = process.env.TENCENT_APP_ID || "";
@@ -179,7 +194,7 @@ exports.main_handler = async (event) => {
   }
 };
 
-exports._test = { signTencentRequest, encodeRFC3986, timingSafeTokenMatch };
+exports._test = { signTencentRequest, encodeRFC3986 };
 
 if (require.main === module) {
   const http = require("node:http");
