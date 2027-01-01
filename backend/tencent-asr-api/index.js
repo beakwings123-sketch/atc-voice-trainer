@@ -77,6 +77,9 @@ exports.main_handler = async (event) => {
   }
 
   const method = String(event.httpMethod || "POST").toUpperCase();
+  if (method === "GET") {
+    return json(200, { success: true, service: "ATC Tencent ASR", status: "online" }, allowedOrigin);
+  }
   if (method === "OPTIONS") {
     return {
       statusCode: 204,
