@@ -127,7 +127,6 @@ exports.main_handler = async (event) => {
       headers: {
         "Authorization": signed.authorization,
         "Content-Type": "application/octet-stream",
-        "Content-Length": String(audio.length)
       },
       body: audio,
       signal: controller.signal
