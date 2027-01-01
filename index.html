@@ -569,12 +569,12 @@ function scoreOPI(){
  const q=opiCurrent();if(!q)return;
  const ans=recognized.trim();
  if(!ans){
-  $("#opiTotal").textContent="—";
-  $("#opiContent").textContent="—";
-  $("#opiComprehension").textContent="—";
-  $("#opiStructure").textContent="—";
-  $("#opiVocabulary").textContent="—";
-  $("#opiAdvice").textContent="Record an answer to receive feedback.";
+  $("opiTotal").textContent="—";
+    $("opiContent").textContent="—";
+    $("opiComprehension").textContent="—";
+    $("opiStructure").textContent="—";
+    $("opiVocabulary").textContent="—";
+    $("opiAdvice").textContent="Record an answer to receive feedback.";
   return;
  }
  const ref=q.answer||"",words=ans.split(/\s+/).filter(Boolean),lower=ans.toLowerCase();
