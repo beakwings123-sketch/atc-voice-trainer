@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 
 const HOST = "asr.cloud.tencent.com";
 const PATH_PREFIX = "/asr/flash/v1/";
+const MAX_AUDIO_BYTES = 6 * 1024 * 1024;
 
 function json(statusCode, payload, origin) {
   return {
@@ -14,6 +15,7 @@ function json(statusCode, payload, origin) {
       "access-control-allow-origin": origin || "null",
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "Content-Type, X-ATC-Token",
+      "access-control-max-age": "600",
       "vary": "Origin"
     },
     body: JSON.stringify(payload)
@@ -45,12 +47,10 @@ function getHeader(headers, name) {
   return key ? String(headers[key]) : "";
 }
 
-function getBodyBuffer(event) {
-  if (Buffer.isBuffer(event.body)) return event.body;
-  if (typeof event.body !== "string") return Buffer.alloc(0);
-  return event.isBase64Encoded
-    ? Buffer.from(event.body, "base64")
-    : Buffer.from(event.body, "binary");
+function getBodyBuffer(body) {
+  if (Buffer.isBuffer(body)) return body;
+  if (typeof body !== "string") return Buffer.alloc(0);
+  return Buffer.from(body, "binary");
 }
 
 function getAllowedOrigin(requestOrigin) {
@@ -59,15 +59,24 @@ function getAllowedOrigin(requestOrigin) {
   return configured.includes(requestOrigin) ? requestOrigin : "";
 }
 
+function timingSafeTokenMatch(expected, supplied) {
+  if (!expected || !supplied) return false;
+  const expectedBuffer = Buffer.from(expected, "utf8");
+  const suppliedBuffer = Buffer.from(supplied, "utf8");
+  return expectedBuffer.length === suppliedBuffer.length &&
+    crypto.timingSafeEqual(expectedBuffer, suppliedBuffer);
+}
+
 exports.main_handler = async (event) => {
-  const requestOrigin = getHeader(event.headers, "origin");
+  const headers = event.headers || {};
+  const requestOrigin = getHeader(headers, "origin");
   const allowedOrigin = getAllowedOrigin(requestOrigin);
 
   if (requestOrigin && !allowedOrigin) {
     return json(403, { success: false, error: "Origin is not allowed." }, "null");
   }
 
-  const method = String(event.httpMethod || event.requestContext?.http?.method || "POST").toUpperCase();
+  const method = String(event.httpMethod || "POST").toUpperCase();
   if (method === "OPTIONS") {
     return {
       statusCode: 204,
@@ -84,8 +93,8 @@ exports.main_handler = async (event) => {
   if (method !== "POST") return json(405, { success: false, error: "Method not allowed." }, allowedOrigin);
 
   const expectedToken = process.env.ATC_API_TOKEN || "";
-  const suppliedToken = getHeader(event.headers, "x-atc-token");
-  if (!expectedToken || !suppliedToken || suppliedToken !== expectedToken) {
+  const suppliedToken = getHeader(headers, "x-atc-token");
+  if (!timingSafeTokenMatch(expectedToken, suppliedToken)) {
     return json(401, { success: false, error: "Invalid or missing ATC API token." }, allowedOrigin);
   }
 
@@ -96,15 +105,20 @@ exports.main_handler = async (event) => {
     return json(503, { success: false, error: "Tencent ASR credentials are not configured on the server." }, allowedOrigin);
   }
 
-  const contentType = getHeader(event.headers, "content-type").toLowerCase();
+  const contentType = getHeader(headers, "content-type").toLowerCase();
   if (!contentType.includes("audio/wav") && !contentType.includes("application/octet-stream")) {
     return json(415, { success: false, error: "Upload a WAV audio file. The browser app prepares WAV before sending." }, allowedOrigin);
   }
 
-  const audio = getBodyBuffer(event);
-  const maxBytes = 6 * 1024 * 1024;
+  if (event.bodyTooLarge) {
+    return json(413, { success: false, error: "Audio exceeds the 6 MB upload limit." }, allowedOrigin);
+  }
+
+  const audio = getBodyBuffer(event.body);
   if (!audio.length) return json(400, { success: false, error: "Audio body is empty." }, allowedOrigin);
-  if (audio.length > maxBytes) return json(413, { success: false, error: "Audio exceeds the 6 MB upload limit." }, allowedOrigin);
+  if (audio.length > MAX_AUDIO_BYTES) {
+    return json(413, { success: false, error: "Audio exceeds the 6 MB upload limit." }, allowedOrigin);
+  }
 
   const timestamp = Math.floor(Date.now() / 1000);
   const params = {
@@ -126,15 +140,14 @@ exports.main_handler = async (event) => {
       method: "POST",
       headers: {
         "Authorization": signed.authorization,
-        "Content-Type": "application/octet-stream",
+        "Content-Type": "application/octet-stream"
       },
       body: audio,
       signal: controller.signal
     });
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok || Number(result.code) !== 0) {
-      const status = Number(result.code) === 4002 ? 502 : 502;
-      return json(status, {
+      return json(502, {
         success: false,
         error: result.message || "Tencent ASR request failed.",
         providerCode: result.code ?? null,
@@ -156,11 +169,65 @@ exports.main_handler = async (event) => {
     const timedOut = error && error.name === "AbortError";
     return json(504, {
       success: false,
-      error: timedOut ? "Tencent ASR request timed out." : "Could not reach Tencent ASR.",
+      error: timedOut ? "Tencent ASR request timed out." : "Could not reach Tencent ASR."
     }, allowedOrigin);
   } finally {
     clearTimeout(timeout);
   }
 };
 
-exports._test = { signTencentRequest, encodeRFC3986 };
+exports._test = { signTencentRequest, encodeRFC3986, timingSafeTokenMatch };
+
+if (require.main === module) {
+  const http = require("node:http");
+  const port = Number(process.env.PORT) || 9000;
+
+  const server = http.createServer((req, res) => {
+    const chunks = [];
+    let size = 0;
+    let bodyTooLarge = false;
+
+    req.on("data", chunk => {
+      size += chunk.length;
+      if (size > MAX_AUDIO_BYTES) {
+        bodyTooLarge = true;
+        chunks.length = 0;
+      } else if (!bodyTooLarge) {
+        chunks.push(chunk);
+      }
+    });
+
+    req.on("end", async () => {
+      try {
+        const result = await exports.main_handler({
+          httpMethod: req.method,
+          headers: req.headers,
+          body: bodyTooLarge ? Buffer.alloc(0) : Buffer.concat(chunks),
+          bodyTooLarge
+        });
+        res.writeHead(result.statusCode || 500, result.headers || {});
+        res.end(result.body || "");
+      } catch (error) {
+        console.error("Unhandled request error:", error);
+        const fallback = json(500, { success: false, error: "Internal server error." }, "");
+        res.writeHead(fallback.statusCode, fallback.headers);
+        res.end(fallback.body);
+      }
+    });
+
+    req.on("error", error => {
+      console.error("Incoming request error:", error);
+      if (!res.headersSent) {
+        const fallback = json(400, { success: false, error: "Invalid request." }, "");
+        res.writeHead(fallback.statusCode, fallback.headers);
+        res.end(fallback.body);
+      }
+    });
+  });
+
+  server.headersTimeout = 15000;
+  server.requestTimeout = 65000;
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`ATC Tencent ASR Web Function listening on 0.0.0.0:${port}`);
+  });
+}
